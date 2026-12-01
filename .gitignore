@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+dist/
+*.log
+*.tmp
+*.local
+.idea/
+.vscode/
+*.bak
+**/.credentials.yaml
+**/*.credentials.*
