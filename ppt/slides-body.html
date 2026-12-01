@@ -67,37 +67,37 @@
         <i data-lucide="rocket"></i>
         <span class="nb-corner">01</span>
         <div class="ttl">dsh</div>
-        <p class="desc">启动器。决定用哪套 Profile 启动。</p>
+        <p class="desc">`G:\nodejs\dsh.ps1` → `@deepseek-ai\dsh` 0.2.1-rc.5</p>
       </article>
       <article class="sub-card">
         <i data-lucide="layers"></i>
         <span class="nb-corner">02</span>
         <div class="ttl">Profile</div>
-        <p class="desc">配置档。desktop / web / headless / sdk / acp。</p>
+        <p class="desc">`C:\Users\admin\.dsh\profiles\` · desktop / web / headless</p>
       </article>
       <article class="sub-card accent">
         <i data-lucide="puzzle"></i>
         <span class="nb-corner">03</span>
         <div class="ttl">Plugin</div>
-        <p class="desc">最小功能块：读文件、计划模式、MCP……</p>
+        <p class="desc">`G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\`</p>
       </article>
       <article class="sub-card">
         <i data-lucide="folder-open"></i>
         <span class="nb-corner">04</span>
         <div class="ttl">Workspace</div>
-        <p class="desc">工作区。你让它干活的项目目录。</p>
+        <p class="desc">列表：`C:\Users\admin\.dsh\storages\workspace.json`</p>
       </article>
       <article class="sub-card">
         <i data-lucide="messages-square"></i>
         <span class="nb-corner">05</span>
         <div class="ttl">Session</div>
-        <p class="desc">会话日志。可恢复、可 fork。</p>
+        <p class="desc">`C:\Users\admin\.dsh\sessions\` · `session.v4.jsonl.zstd`</p>
       </article>
       <article class="sub-card">
         <i data-lucide="bot"></i>
         <span class="nb-corner">06</span>
         <div class="ttl">Agent</div>
-        <p class="desc">智能体。读改跑、委派、维护目标。</p>
+        <p class="desc">桌面壳 `G:\harness\DeepSeek Harness.exe`</p>
       </article>
     </div>
   </div>
@@ -157,21 +157,21 @@
         <i data-lucide="terminal" class="lucide"></i>
         <div class="layer-ttl">启动器 dsh</div>
         <div class="layer-desc">CLI 或桌面壳。选 Profile、传参数、打印 URL。</div>
-        <div class="layer-tag">dsh / Electron</div>
+        <div class="layer-tag">G:\nodejs\dsh.ps1 · G:\harness\</div>
       </div>
       <div class="stack-block b-ink">
         <div class="layer-nb">L2</div>
         <i data-lucide="box" class="lucide"></i>
         <div class="layer-ttl">Profile</div>
         <div class="layer-desc">有序组合包 + 你的 patch。数据在 $DSH_HOME。</div>
-        <div class="layer-tag">~\.dsh\profiles\</div>
+        <div class="layer-tag">C:\Users\admin\.dsh\profiles\</div>
       </div>
       <div class="stack-block b-accent">
         <div class="layer-nb">L3</div>
         <i data-lucide="blocks" class="lucide"></i>
         <div class="layer-ttl">Plugins</div>
         <div class="layer-desc">模型、工具、Skill、权限、MCP……</div>
-        <div class="layer-tag">dsh-base + …</div>
+        <div class="layer-tag">profiles\*\package.json bundles</div>
       </div>
     </div>
   </div>
@@ -191,22 +191,22 @@
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">
         <div class="t-meta" style="color:rgba(var(--paper-rgb),.55)">— 01 / PROFILE</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--paper)">Profile</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">一套运行配置。`package.json` 决定 bundles。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">`C:\Users\admin\.dsh\profiles\<名>\package.json` → bundles。</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">
         <div class="t-meta" style="color:rgba(var(--paper-rgb),.55)">— 02 / BUNDLE</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--paper)">Bundle</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">组合包。预设插件补丁，按列表顺序叠加。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">如 `@deepseek-ai/dsh-base` → `dsh-web-app`，按列表顺序叠。</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid var(--accent);padding-top:2vh">
         <div class="t-meta" style="color:var(--accent-on)">— 03 / PATCH</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--accent-on)">Patch</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">按 id 整块替换。写在 `cordis.patch.yml`。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">`C:\Users\admin\.dsh\profiles\desktop\cordis.patch.yml`</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">
         <div class="t-meta" style="color:rgba(var(--paper-rgb),.55)">— 04 / PLUGIN</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--paper)">Plugin</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">最小单元。例如 `dsh-tool-fs`。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">例 `dsh-tool-fs` · README 在 CLI `node_modules\@deepseek-ai\`</p>
       </div>
     </div>
   </div>
@@ -218,34 +218,41 @@
       <div class="l">随附 Profile</div>
       <div class="r">07 / 20</div>
     </div>
-    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
-      <div class="t-meta">SHIPPED TEMPLATES</div>
-      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">五种外壳</h2>
+    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.1fr;gap:2vw;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="t-meta">SHIPPED TEMPLATES</div>
+        <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">五种外壳</h2>
+        <p class="body-sm" style="opacity:1">本机 Profile 根：`C:\Users\admin\.dsh\profiles\`</p>
+      </div>
+      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:22vh;border:1px solid var(--border-subtle)">
+        <img data-image-slot="s16-brief-21x9" src="images/07-web-main.png" alt="dsh web 主界面">
+        <figcaption class="img-cap">本机 `dsh web` · 主界面</figcaption>
+      </figure>
     </div>
-    <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
+    <div class="sub-grid-3-2" data-anim="up" style="margin-top:2vh">
       <article class="sub-card">
         <div class="ttl">desktop</div>
-        <p class="desc">Electron。保留名，只能开桌面程序。</p>
+        <p class="desc">`…\profiles\desktop\` · `G:\harness\DeepSeek Harness.exe`</p>
       </article>
       <article class="sub-card accent">
         <div class="ttl">web</div>
-        <p class="desc">`dsh web`。浏览器 GUI + token URL。</p>
+        <p class="desc">`…\profiles\web\` · `dsh web --port 3081`</p>
       </article>
       <article class="sub-card">
         <div class="ttl">headless</div>
-        <p class="desc">一次性任务，答完退出。</p>
+        <p class="desc">`…\profiles\headless\` · 一次性任务</p>
       </article>
       <article class="sub-card">
         <div class="ttl">sdk</div>
-        <p class="desc">JSON-RPC stdio，给程序调用。</p>
+        <p class="desc">`dsh --profile sdk` · JSON-RPC stdio</p>
       </article>
       <article class="sub-card">
         <div class="ttl">sdk-minimal</div>
-        <p class="desc">不叠 dsh-base 的极简树。</p>
+        <p class="desc">不叠 dsh-base 的极简树</p>
       </article>
       <article class="sub-card">
         <div class="ttl">acp</div>
-        <p class="desc">Agent Client Protocol 自动化。</p>
+        <p class="desc">Agent Client Protocol 自动化</p>
       </article>
     </div>
   </div>
@@ -257,19 +264,25 @@
       <div class="l">工作区 vs 会话</div>
       <div class="r">08 / 20</div>
     </div>
-    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
-      <div class="t-meta">WHERE IT WORKS</div>
-      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">地方，和对话</h2>
+    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.15fr;gap:2vw;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="t-meta">WHERE IT WORKS</div>
+        <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">地方，和对话</h2>
+      </div>
+      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:20vh;border:1px solid var(--border-subtle)">
+        <img data-image-slot="s16-brief-21x9" src="images/08-workspace.png" alt="选择工作区">
+        <figcaption class="img-cap">Web · 选择工作区 playground / workspace-02</figcaption>
+      </figure>
     </div>
-    <div class="duo-compare" data-anim="up">
+    <div class="duo-compare" data-anim="up" style="margin-top:2vh">
       <div class="col">
         <div class="col-tag"><span class="num">A</span> Workspace</div>
         <div class="col-ttl">工作区</div>
         <p class="col-desc">磁盘上的项目文件夹。不选工作区，输入框是灰的。</p>
         <ul class="col-list">
-          <li>对应真实项目路径</li>
-          <li>Agent 默认只在这里读写</li>
-          <li>列表在 `storages/workspace.json`</li>
+          <li>`C:\Users\admin\.dsh\storages\workspace.json`</li>
+          <li>例：`H:\Harness\playground`</li>
+          <li>例：`H:\Deepseek\harness\workspace-02`</li>
         </ul>
       </div>
       <span class="vrule"></span>
@@ -278,9 +291,9 @@
         <div class="col-ttl">会话</div>
         <p class="col-desc">仅追加的事件日志。关软件再开还能接着聊。</p>
         <ul class="col-list">
-          <li>落在 `~\.dsh\sessions\`</li>
-          <li>`session.vN.jsonl.zstd`</li>
-          <li>可恢复、可 fork、可归档</li>
+          <li>`C:\Users\admin\.dsh\sessions\`</li>
+          <li>`--H-Harness-playground--\`</li>
+          <li>`session.v4.jsonl.zstd`</li>
         </ul>
       </div>
     </div>
@@ -293,14 +306,18 @@
       <div class="l">轮次与步骤</div>
       <div class="r">09 / 20</div>
     </div>
-    <div data-anim="line" style="display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:end">
+    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.2fr;gap:2vw;align-items:end">
       <div style="display:flex;flex-direction:column;gap:1.2vh">
         <div class="t-meta">TURN / STEP</div>
-        <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">一次任务怎么跑</h2>
+        <h2 class="h-xl-zh" style="font-size:min(4.4vw,7.6vh)">一次任务怎么跑</h2>
+        <p class="body-sm" style="opacity:1;max-width:46ch">步骤 = 模型请求 + 工具；轮次 = 排空输入。日志：`C:\Users\admin\.dsh\sessions\`</p>
       </div>
-      <p class="body" style="max-width:42ch;opacity:.85;margin-bottom:.4vh">步骤 = 模型请求 + 工具；轮次 = 排空输入直到不再欠工作。模型可见即已记入日志。</p>
+      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:24vh;border:1px solid var(--border-subtle)">
+        <img data-image-slot="s16-brief-21x9" src="images/09-trace.png" alt="轨迹 Tab">
+        <figcaption class="img-cap">Web · 轨迹 Tab · 输入 / 模型 / 工具</figcaption>
+      </figure>
     </div>
-    <div class="timeline-h" data-anim="up">
+    <div class="timeline-h" data-anim="up" style="margin-top:1.6vh">
       <div class="tl-row" style="grid-template-columns:repeat(5,1fr)">
         <div class="th-node up">
           <span class="dot"></span>
@@ -449,13 +466,13 @@
       <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--ink);padding-top:2vh">
         <div class="t-cat">01 · AGENTS.md</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh)">项目指令</h3>
-        <p class="body" style="opacity:.85">由宽到窄加载。构建命令、规范、禁区。性价比最高。</p>
+        <p class="body" style="opacity:.85">项目根 `AGENTS.md`；也可 `C:\Users\admin\.dsh\AGENTS.md` / `C:\Users\admin\.agents\AGENTS.md`。</p>
         <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em">A</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--ink);padding-top:2vh">
         <div class="t-cat">02 · Skill</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh)">专项技能</h3>
-        <p class="body" style="opacity:.85">`SKILL.md`。项目 `.dsh/skills` 优先于用户 `~\.dsh\skills`。</p>
+        <p class="body" style="opacity:.85">项目 `.dsh\skills` 优先；用户级已有：`C:\Users\admin\.agents\skills\`</p>
         <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em">S</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:2px solid var(--accent);padding-top:2vh">
@@ -513,35 +530,39 @@
       <div class="l">本机文件对应关系</div>
       <div class="r">15 / 20</div>
     </div>
-    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.2fr;gap:3vw;align-items:end">
+    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.15fr;gap:2vw;align-items:end">
       <div style="display:flex;flex-direction:column;gap:1.2vh">
-        <div class="t-meta">FILE MAP</div>
-        <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">三个家</h2>
+        <div class="t-meta">FILE MAP · THIS MACHINE</div>
+        <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">三个家</h2>
+        <p class="body-sm" style="opacity:1">学习站：`h:\loongzero.com\harness.loongzero.com\`</p>
       </div>
-      <p class="body" style="opacity:.85">搞清这三处，就知道程序在哪、配置在哪、项目在哪。</p>
+      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:18vh;border:1px solid var(--border-subtle)">
+        <img data-image-slot="s16-brief-21x9" src="images/15-sidebar.png" alt="侧边栏工作区">
+        <figcaption class="img-cap">Web · 侧栏工作区 / 会话</figcaption>
+      </figure>
     </div>
-    <div data-anim="up" style="flex:1;display:grid;grid-template-rows:1fr auto;gap:3vh;margin-top:4vh">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;align-items:stretch">
-        <div class="card-fill" style="padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh">
+    <div data-anim="up" style="flex:1;display:grid;grid-template-rows:1fr auto;gap:2vh;margin-top:2vh">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;align-items:stretch">
+        <div class="card-fill" style="padding:2vh 1.4vw;display:flex;flex-direction:column;gap:1vh">
           <div class="t-meta">01 · APP</div>
-          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.6vw,2.8vh)">G:\harness</div>
-          <p class="body-sm" style="opacity:1">`DeepSeek Harness.exe`。别手改。</p>
+          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.35vw,2.4vh);word-break:break-all">G:\harness\</div>
+          <p class="body-sm" style="opacity:1">`DeepSeek Harness.exe` · `resources\app.asar`</p>
         </div>
-        <div class="card-accent" style="padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card-accent" style="padding:2vh 1.4vw;display:flex;flex-direction:column;gap:1vh">
           <div class="t-meta">02 · DATA</div>
-          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.6vw,2.8vh)">C:\Users\admin\.dsh</div>
-          <p class="body-sm" style="opacity:1">配置、会话、密钥。改这里。</p>
+          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.35vw,2.4vh);word-break:break-all">C:\Users\admin\.dsh\</div>
+          <p class="body-sm" style="opacity:1">profiles · sessions · storages · credentials</p>
         </div>
-        <div class="card-fill" style="padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh">
+        <div class="card-fill" style="padding:2vh 1.4vw;display:flex;flex-direction:column;gap:1vh">
           <div class="t-meta">03 · CLI</div>
-          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.6vw,2.8vh)">G:\nodejs\…\dsh</div>
-          <p class="body-sm" style="opacity:1">全局 CLI + 插件 README。</p>
+          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.2vw,2.2vh);word-break:break-all">G:\nodejs\node_modules\@deepseek-ai\dsh\</div>
+          <p class="body-sm" style="opacity:1">入口 `G:\nodejs\dsh.ps1` · 插件 README</p>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;border-top:1px solid var(--border-subtle);padding-top:2vh">
-        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">…\profiles\desktop\cordis.patch.yml</p></div>
-        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">C:\Users\admin\.dsh\.credentials.yaml</p></div>
-        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">项目根 AGENTS.md</p></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;border-top:1px solid var(--border-subtle);padding-top:1.6vh">
+        <div><div class="t-meta">PATCH</div><p class="body-sm" style="opacity:1;margin-top:.6vh;word-break:break-all">C:\Users\admin\.dsh\profiles\desktop\cordis.patch.yml</p></div>
+        <div><div class="t-meta">KEY</div><p class="body-sm" style="opacity:1;margin-top:.6vh;word-break:break-all">C:\Users\admin\.dsh\.credentials.yaml</p></div>
+        <div><div class="t-meta">WORKSPACES</div><p class="body-sm" style="opacity:1;margin-top:.6vh;word-break:break-all">C:\Users\admin\.dsh\storages\workspace.json</p></div>
       </div>
     </div>
   </div>
@@ -553,11 +574,18 @@
       <div class="l">权限 · 代理 · 密钥</div>
       <div class="r">16 / 20</div>
     </div>
-    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
-      <div class="t-meta">SAFETY</div>
-      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh);color:var(--paper)">默认会拦你一手</h2>
+    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.15fr;gap:2vw;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:1.2vh">
+        <div class="t-meta">SAFETY</div>
+        <h2 class="h-xl-zh" style="font-size:min(4.4vw,7.6vh);color:var(--paper)">默认会拦你一手</h2>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">密钥：`C:\Users\admin\.dsh\.credentials.yaml`</p>
+      </div>
+      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:20vh;border:1px solid rgba(var(--paper-rgb),.18)">
+        <img data-image-slot="s16-brief-21x9" src="images/16-permission.png" alt="访问模式">
+        <figcaption class="img-cap" style="color:rgba(var(--paper-rgb),.7)">Web · 仅可查看 / 工作区内修改 / 完全权限</figcaption>
+      </figure>
     </div>
-    <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
+    <div class="sub-grid-3-2" data-anim="up" style="margin-top:2vh">
       <article class="sub-card ink">
         <div class="ttl">workspace-write</div>
         <p class="desc">默认：只能写工作区 + 审批 ask。</p>
@@ -576,7 +604,7 @@
       </article>
       <article class="sub-card ink">
         <div class="ttl">Credentials</div>
-        <p class="desc">API Key 放 `.credentials.yaml`。</p>
+        <p class="desc">`C:\Users\admin\.dsh\.credentials.yaml`</p>
       </article>
       <article class="sub-card ink">
         <div class="ttl">FEEDBACK_ONLY</div>
@@ -592,14 +620,24 @@
       <div class="l">上手五步</div>
       <div class="r">17 / 20</div>
     </div>
-    <div data-anim="line" style="display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:end">
-      <div style="display:flex;flex-direction:column;gap:1.2vh">
+    <div data-anim="line" style="display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;align-items:end">
+      <div style="display:flex;flex-direction:column;gap:1vh">
         <div class="t-meta">GET STARTED</div>
-        <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">今天就能做</h2>
+        <h2 class="h-xl-zh" style="font-size:min(4.2vw,7.2vh)">今天就能做</h2>
+        <p class="body-sm" style="opacity:1">入口：`dsh web` 或 `G:\harness\DeepSeek Harness.exe`</p>
       </div>
-      <p class="body" style="max-width:42ch;opacity:.85;margin-bottom:.4vh">按顺序做完，概念就从「听过」变成「用过」。</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1vw">
+        <figure class="frame-img r-16x9 fit-contain pos-top" style="max-height:16vh;border:1px solid var(--border-subtle)">
+          <img data-image-slot="s15-grid-21x9" src="images/17-settings-models.png" alt="设置模型">
+          <figcaption class="img-cap">设置 → 模型</figcaption>
+        </figure>
+        <figure class="frame-img r-16x9 fit-contain pos-top" style="max-height:16vh;border:1px solid var(--border-subtle)">
+          <img data-image-slot="s16-brief-21x9" src="images/08-workspace.png" alt="选工作区">
+          <figcaption class="img-cap">选工作区</figcaption>
+        </figure>
+      </div>
     </div>
-    <div class="timeline-h" data-anim="up">
+    <div class="timeline-h" data-anim="up" style="margin-top:1.6vh">
       <div class="tl-row" style="grid-template-columns:repeat(5,1fr)">
         <div class="th-node up">
           <span class="dot"></span>
@@ -607,7 +645,7 @@
         </div>
         <div class="th-node down">
           <span class="dot"></span>
-          <div class="label"><span class="yr">02</span><span class="name">选工作区</span><span class="desc">否则输入框灰</span></div>
+          <div class="label"><span class="yr">02</span><span class="name">选工作区</span><span class="desc">workspace.json</span></div>
         </div>
         <div class="th-node up accent">
           <span class="dot"></span>
@@ -654,32 +692,33 @@
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
       <div class="t-meta">SOURCE OF TRUTH</div>
-      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">还要深挖就进 docs/</h2>
+      <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">还要深挖就进 docs/</h2>
+      <p class="body-sm" style="opacity:1;margin-top:.6vh">`h:\loongzero.com\harness.loongzero.com\docs\` · 学习文档同目录 `Harness学习文档.md`</p>
     </div>
-    <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
+    <div class="sub-grid-3-2" data-anim="up" style="margin-top:2.4vh">
       <article class="sub-card">
         <div class="ttl">glossary</div>
-        <p class="desc">术语表：Turn、Goal、Seam、Ralph……</p>
+        <p class="desc">`docs\glossary.zh.md` · Turn / Goal / Seam</p>
       </article>
       <article class="sub-card accent">
         <div class="ttl">architecture</div>
-        <p class="desc">组合、轮次流程、扩展点。</p>
+        <p class="desc">`docs\architecture.zh.md` · 轮次 / 扩展点</p>
       </article>
       <article class="sub-card">
         <div class="ttl">user/guide</div>
-        <p class="desc">模型、日程、MCP、代理、SDK。</p>
+        <p class="desc">`docs\user\guide\` · 模型 / MCP / SDK</p>
       </article>
       <article class="sub-card">
         <div class="ttl">subsystems</div>
-        <p class="desc">每个能力一页 + Cordis API。</p>
+        <p class="desc">`docs\subsystems\` · 能力页 + Cordis API</p>
       </article>
       <article class="sub-card">
         <div class="ttl">cli-help</div>
-        <p class="desc">启动器与各 profile 完整帮助。</p>
+        <p class="desc">`docs\cli-help.zh.md` · 各 profile 帮助</p>
       </article>
       <article class="sub-card">
         <div class="ttl">cookbook</div>
-        <p class="desc">加包、加工具、加适配器。</p>
+        <p class="desc">`docs\cookbook\` · 加包 / 工具 / 适配器</p>
       </article>
     </div>
   </div>
