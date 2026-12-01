@@ -85,13 +85,115 @@
 3. 全局 `$DSH_HOME/cordis.patch.yml`（若有）
 4. 命令行 `--patch`（可重复）
 
-查看本机合成结果（不启动应用）：
+#### Profile 是什么（通俗）
+
+**Profile ≠ 用户资料。** 它是一张「开机配方 / 启动卡」：决定这次启动装哪些插件、默认模型、权限、有没有 Web UI / 桌宠等。
+
+| 概念 | 通俗类比 | 你机器上 |
+|---|---|---|
+| **Profile** | 启动卡：桌面 / 浏览器 / 无界面跑一次… | `C:\Users\admin\.dsh\profiles\<名>\`（如 `desktop` / `web` / `headless`） |
+| **Bundle** | 卡上预装的扩展包合集 | `package.json` → `dsh.profile.bundles` |
+| **Patch** | 你自己贴的贴纸：换模型、开关插件、改主题 | 同目录 `cordis.patch.yml`（按 `id` **整块替换**） |
+
+同一套 Harness 底座，插不同 Profile → 界面和能力不同。改行为找当前 Profile 的 patch，不是改「内核」。
+
+口诀回顾：**改配置找 Patch；干活在 Workspace；记忆落在 Session。**
+
+#### 三条 dump 命令在看什么
+
+下面命令**不启动应用**，只把「web 这套 Profile 叠出来的东西」打到终端后退出：
 
 ```powershell
 dsh --profile web --dump-config
 dsh --profile web --dump-default-config
 dsh --profile web --dump-config-schema
 ```
+
+| 命令 | 输出本质 | 含不含你的个人改动 | 日常何时用 |
+|---|---|---|---|
+| `--dump-config` | **最终生效**的插件配置树（YAML 条目列表） | 有（bundles → 本 Profile patch → 全局 patch → `--patch`） | 查「现在到底开了啥」、改完 patch 核对、Profile 起不来先 dump |
+| `--dump-default-config` | **出厂**配置树（同 Profile，剥掉用户层） | 无（不含 `cordis.patch.yml` / 全局 patch / `--patch`） | 和上一份对比，看「我改了啥」 |
+| `--dump-config-schema` | **字段说明书**（JSON Schema）+ 校验诊断 | 无关（是规则不是当前值） | 写 patch / 做插件时查某 `id` 的 `config` 允许哪些键 |
+
+叠层对照：
+
+```
+bundles 默认（dsh-base + dsh-web-app + 第三方…）
+        │
+        ├─ --dump-default-config  ← 停在这里（出厂）
+        │
+        ▼
+cordis.patch.yml / 全局 patch / --patch
+        │
+        └─ --dump-config          ← 叠完后的生效树
+
+--dump-config-schema              ← 「说明书」+ 体检告警，不是生效值列表
+```
+
+#### 本机实测（web，2026-12-01）
+
+| 命令 | 结果 | 说明 |
+|---|---|---|
+| `--dump-config` | 成功，约 50KB，**236** 条条目 | 开机装载清单 |
+| `--dump-default-config` | 成功，与上一份 **字节级相同** | 因为 `profiles\web\cordis.patch.yml` 是空数组 `[]`，且没有全局 `$DSH_HOME\cordis.patch.yml`——没有用户层可剥 |
+| `--dump-config-schema` | 退出码 1，约 1MB JSON + 尾部 `dsh: error/warning` | Schema 已打出；对装了大量第三方插件的树体检未完全过关。日常改模型/开关插件用前两条即可 |
+
+你若在 patch 里改了例如 `agent-default-model`，两条 dump 就会分叉：default 仍是出厂值，`--dump-config` 变成你改过的。
+
+#### `--dump-config` 输出怎么读
+
+输出是 YAML「配置条目列表」，不是普通键值文件。
+
+**层注释**（这一段从哪来）：
+
+- `# == @deepseek-ai/dsh-base` → 底座（模型、会话、工具、权限…）
+- `# == @deepseek-ai/dsh-base, patched by @deepseek-ai/dsh-web-app` → base 某行被 web-app 改过
+- 其后还有 `dsh-web-app`、`dshmarket`、`dsh-better-sidebar`、`dsh-dafeiyu` 等——对应该 Profile `package.json` 里的 bundles 顺序
+
+**每条常见字段**：
+
+| 字段 | 意思 |
+|---|---|
+| `id` | 唯一名；写 patch 时按它定位并整块替换 |
+| `name` | 实际加载的插件包 |
+| `config` | 参数（模型、超时、路径…） |
+| `disabled` | 关着；可为 `true` 或 `!!js ...` 运行时表达式 |
+| `group: true` | 一组子插件的容器 |
+
+本机片段示例：
+
+```yaml
+- id: agent-default-model
+  name: '@deepseek-ai/dsh-agent-default-model'
+  config:
+    provider: deepseek-official
+    model: deepseek-flash
+
+- id: permission
+  name: '@deepseek-ai/dsh-permission-presets'
+  config:
+    presets:
+      workspace-write: { sandbox: workspace-write, approval: ask }
+      danger-full-access: { sandbox: danger-full-access, approval: never }
+
+# web-app 会先关掉一批底座工具，再在 Agent 预设里按模式挂回：
+- id: tool-fs
+  name: '@deepseek-ai/dsh-tool-fs'
+  disabled: true
+```
+
+末尾常见第三方（侧栏、桌宠等）也会以独立 `# == ...` 段落出现。
+
+#### `--dump-config-schema` 输出怎么读
+
+主体是 JSON Schema（标题形如 `Cordis configuration for profile web`）：
+
+- 根类型 `array`：整份配置是「条目数组」
+- `$defs.entry`：每条可有哪些字段
+- `$defs.patchList`：写 `cordis.patch.yml` 时的 patch 形状
+- 另描述 `!!js` 在 Schema 里如何表示
+
+尾部若出现 `dsh: error: unrecognized Loader tree carrier` 或各类 `warning`，表示 **Schema 生成了，但对当前树的体检有告警**——不等于 Profile 不能启动。查「现在开了啥」仍以 `--dump-config` 为准。
 
 ### 3.3 随附 Profile
 
@@ -106,6 +208,32 @@ dsh --profile web --dump-config-schema
 
 共享第一层通常是 **`dsh-base`**（模型、工具、持久化、沙箱与审批、设置、凭据、遥测）。其上：`dsh-web-app` / `dsh-headless` / `dsh-sdk-app` / `dsh-acp-app`。
 
+**怎么理解：一层底座，多套外壳。**
+
+```
+第 2 层（外壳，按 Profile 选一个）
+  web 用 dsh-web-app
+  headless 用 dsh-headless
+  sdk 用 dsh-sdk-app
+  acp 用 dsh-acp-app
+        ▲
+第 1 层（大家共用）
+  dsh-base：模型、工具、会话存盘、沙箱/审批、设置、API Key、遥测…
+```
+
+`dsh-base` 先装上「Agent 干活必需的内脏」；上面再叠一层「怎么和人交互」。
+
+| 外壳 | 多出来的能力 |
+|---|---|
+| `dsh-web-app` | 浏览器界面、侧栏、聊天页 |
+| `dsh-headless` | 无 UI，跑完一句任务就退 |
+| `dsh-sdk-app` | 给程序用的 JSON-RPC 管道 |
+| `dsh-acp-app` | 给编辑器/自动化的 ACP 协议 |
+
+所以 `dsh web` 和 `dsh headless` 换模型、写文件、权限那套逻辑是同一套（都来自 base），差在「有没有网页 / 是否答完就退出」。
+
+例外：`sdk-minimal` **故意不叠** `dsh-base`，自己带一棵极简树。
+
 ### 3.4 桌面 vs CLI
 
 - 桌面在签名资源里带匹配的 dsh 运行时，使用保留的 `$DSH_HOME/profiles/desktop`。
@@ -114,13 +242,42 @@ dsh --profile web --dump-config-schema
 
 ### 3.5 核心包（知道即可）
 
-| 包域 | 职责 |
-|---|---|
-| `core/session` | 仅追加 SessionEvent 日志 |
-| `core/system-prompt` | 提示词片段与工具 schema 组装 |
-| `core/tools` | 作用域工具注册表 + 把关执行流水线 |
-| `core/agent` + `agent-loop` | Agent 注册表与默认驱动器 |
-| `llm/llm` | 消息、流式、适配器 seam |
+**核心包是什么：** 不是 Bundle（`dsh-base` 那种组合包），而是底座里真正干活的 **npm 插件包**——会话日志、提示词组装、工具流水线、Agent 循环、LLM 适配。`dsh-base` 启动时会把它们挂进 Cordis 树；表里的 `core/session` 等是**上游源码目录名**，发布到 npm 后叫 `@deepseek-ai/dsh-session` 等。
+
+| 包域（上游目录） | npm 包名 | 职责 | `ctx` 键 |
+|---|---|---|---|
+| `packages/core/session` | `@deepseek-ai/dsh-session` | 仅追加 SessionEvent 日志 | `ctx.sessions` |
+| `packages/core/system-prompt` | `@deepseek-ai/dsh-system-prompt` | 提示词片段与工具 schema 组装 | `ctx.systemPrompt` |
+| `packages/core/tools` | `@deepseek-ai/dsh-tools` | 作用域工具注册表 + 把关执行流水线 | `ctx.tools` |
+| `packages/core/agent` | `@deepseek-ai/dsh-agent` | Agent 接口、注册表与 `agent/*` 事件 | `ctx.agents` |
+| `packages/core/agent-loop` | `@deepseek-ai/dsh-agent-loop` | 默认驱动器（真正跑一轮轮次） | `ctx.agentLoop` |
+| `packages/core/scope` | `@deepseek-ai/dsh-scope` | 按 agent 划分作用域的注册原语 | 库，无 ctx 键 |
+| `packages/llm/llm` | `@deepseek-ai/dsh-llm` | 消息、流式、适配器 seam | `ctx.llm` |
+
+**完整路径对照（本机 / 本站）：**
+
+| 包域 | 本机已安装（CLI 只读） | 本站文档镜像 | 上游源码（GitHub 仓内） |
+|---|---|---|---|
+| `core/session` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-session\` | `h:\loongzero.com\harness.loongzero.com\docs\subsystems\session.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/session` |
+| `core/system-prompt` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-system-prompt\` | `h:\loongzero.com\harness.loongzero.com\docs\subsystems\system-prompt.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/system-prompt` |
+| `core/tools` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-tools\` | `h:\loongzero.com\harness.loongzero.com\docs\subsystems\tools.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/tools` |
+| `core/agent` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent\` | `h:\loongzero.com\harness.loongzero.com\docs\subsystems\core.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/agent` |
+| `core/agent-loop` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent-loop\` | 同上 `core.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/agent-loop` |
+| `core/scope` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-scope\` | `h:\loongzero.com\harness.loongzero.com\docs\subsystems\scope.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/core/scope` |
+| `llm/llm` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-llm\` | `h:\loongzero.com\harness.loongzero.com\docs\subsystems\llm-streaming.zh.md` | `https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/llm/llm` |
+
+中文 README（装在本机包内，可直接打开）：
+
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-session\README.zh.md`
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-system-prompt\README.zh.md`
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-tools\README.zh.md`
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent\README.zh.md`
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent-loop\README.zh.md`
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-scope\README.zh.md`
+- `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-llm\README.zh.md`
+
+官方总表：`h:\loongzero.com\harness.loongzero.com\docs\architecture.zh.md` §「核心包」。  
+上游仓：`https://github.com/deepseek-ai/deepseek-harness`（本站镜像提交见 `docs\SOURCE.md`）。
 
 事件三域：**会话事件**（持久）· **Agent 事件**（进行中）· **能力事件**（`fs/*`、`tools/*` 等策略钩子）。
 
@@ -264,6 +421,102 @@ G:\nodejs\node_modules\@deepseek-ai\dsh\
 Agent 模式（标准 / PTC / 极简 / 创造）：
 
 ![Agent 模式](assets/guide/07-agent-modes.png)
+
+**Agent 模式 = Agent 预设（agent preset）**：同一会话里给 Agent 换一套「人设 + 工具箱 + 技能」，不是换 Profile，也不是换模型。
+
+Profile 决定「开哪台机器」；**Agent 模式决定「这个会话里工人带哪套工具」**。选模式 = 挂载该 preset 的 `plugins` 列表。已开着的会话保留旧组合；**新会话 / 新建 Agent** 才用改过的定义。权限（访问模式）是另一套，不管沙箱松紧。
+
+UI 名称 ↔ 配置：
+
+| UI | `config.id` | 配置行 id | 本机合成来源（web） |
+|---|---|---|---|
+| 标准 | `standard` | `preset-standard` | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-web-app\presets\standard.patch.yml` |
+| PTC | `ptc` | `preset-ptc` | 同上目录 `ptc.patch.yml` |
+| 极简 | `minimal` | `preset-minimal` | 同上目录 `minimal.patch.yml` |
+| 创造 | `cordis` | `preset-cordis` | 同上目录 `cordis.patch.yml` |
+
+核对合成结果：`dsh --profile web --dump-config`，搜 `preset-`。
+
+#### 四种内置（举例）
+
+| 模式 | 工具怎么暴露 | 典型用途 | 例子 |
+|---|---|---|---|
+| **标准** `standard` | 原生直接调 `read` / `edit` / shell / 搜索 / plan / goal / subagent / web… | 日常写代码默认档 | 「给这个仓库加登录页」→ 直接调文件工具改代码 |
+| **PTC** `ptc` | 模型主要只看到 `run_code`，在程序里再调文件/命令（`tool-presentation` 的 `mode: ptc`） | 批量 / 程序化操作 | 「批量重命名 20 个文件」→ 写循环一次跑完，而不是连打 20 次 `edit` |
+| **极简** `minimal` | 工具很少；几乎关掉读写改文件（可留读图）；人格更短；偏持久 shell | 问答、少动仓库 | 「解释这段报错含义」→ 少乱改文件 |
+| **创造** `cordis` | 接近标准，另加 `cordis_inspect`、可启用的 plugin manager，以及创造向 skill（现多归到 `dsh-doc`） | 扩展 Harness、接 MCP | 「给当前 profile 接一个 MCP 并 ping」→ 写组合包 patch → 装插件 → 会话里生效 |
+
+官方实践：`h:\loongzero.com\harness.loongzero.com\docs\user\develop\practice\dynamic-cordis.zh.md`。包说明：`G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-agent-preset\README.zh.md`、`...\dsh-agent-preset-registry\README.zh.md`。
+
+#### 标准 vs 创造（最容易混淆）
+
+**创造 ≈ 标准那套改项目能力 + 改 Harness 的检视 / 装插件 / 创造向 skill。**  
+在创造里既可以改业务仓库，也可以让 Agent 改 Profile、接 MCP、写组合包。但**不是严格超集**（个别插件开关可能和标准不完全一样）；日常只改项目仍建议用标准——创造上下文更重。
+
+关键分界：**「创造模式能干的事」≠「只有创造模式才能干」。**
+
+| | 标准 | 创造 |
+|---|---|---|
+| 改你的业务代码 | ✅ 主力 | ✅ 也能 |
+| Agent 检视运行时（`cordis_inspect`） | 通常没有 / 不全 | ✅ |
+| Agent 写组合包并用 `plugin_manager` 安装 | 预设里常关掉 | ✅ |
+| 创造向 skill（如 `dsh-doc`） | 一般不挂 | ✅ |
+| 你本人手改 `cordis.patch.yml` / `dsh plugin` | ✅ 不绑模式 | ✅ 不绑模式 |
+
+一句话：**标准 = 改项目；创造 = 改 Harness 自己（让 Agent 当装配工）。人工作业不绑模式；「跟 Agent 说你去装配」才要创造。**
+
+**场景对照：**
+
+| 你想做的事 | 用哪个 | 为什么 |
+|---|---|---|
+| 写代码时把好流程落成 Skill（`.dsh/skills/.../SKILL.md`） | **标准** | Skill 是项目文件，标准有完整读写改；不必切创造 |
+| 日常改业务仓库 | **标准** | 默认档，够用、更轻 |
+| **第一次**把微信开发者工具等接到 Harness（装 MCP / 写入 Profile） | **创造**，或手改 patch / `dsh plugin` | 标准里 Agent 往往缺装插件那套工具 |
+| MCP / 插件**已经接好**之后，日常测小程序、调已有工具 | **标准** | 通道挂在 Profile 上，标准会话也能用 |
+| 对话里让 Agent 写插件包、改组合、检视 Cordis | **创造** | 标准缺检视 / 装插件链路 |
+
+---
+
+#### 自定义模式怎么做、效果是什么
+
+本质：**再插一条** `@deepseek-ai/dsh-agent-preset`，或 **按 id 整块替换** 已有 preset 的 `config`（含整份 `plugins`，**不**和内置列表自动合并）。
+
+**做法 A — 写入当前 Profile 的 `cordis.patch.yml`**（如 `C:\Users\admin\.dsh\profiles\web\cordis.patch.yml` 或 `desktop\cordis.patch.yml`）：
+
+```yaml
+- id: preset-my-review
+  name: '@deepseek-ai/dsh-agent-preset'
+  config:
+    id: my-review
+    name: 只读评审
+    description: 只读代码、不改文件
+    order: 10
+    plugins:
+      - id: persona
+        name: '@deepseek-ai/dsh-persona'
+        config:
+          prefix: You are a code reviewer. Do not modify files.
+      - id: tool-fs
+        name: '@deepseek-ai/dsh-tool-fs'
+        config:
+          read: true
+          write: false
+          edit: false
+      - id: tool-fs-search
+        name: '@deepseek-ai/dsh-tool-fs-search'
+```
+
+**做法 B — 覆盖内置**：对 `preset-standard` 等同 id 做整块替换（要保留你还想要的插件行，漏了就没了）。
+
+**做法 C — 创造模式对话**：让 Agent 写组合包，用 plugin manager 装进 profile（见上文 `dynamic-cordis`）。
+
+**效果：**
+
+1. 输入框 / 模式列表多出一个可选项（或内置项行为被改掉）。
+2. 选中后，该会话 Agent 只带你列的工具与提示词。
+3. 会话日志记下 preset id；重启按 **当前定义** 恢复，定义没了会拒绝恢复。
+4. 改 preset **不影响已在跑的 Agent**；新开会话才用新定义。
+5. 默认新会话用哪个：看 `agent-preset-registry` 的 `default` / UI 里保存的默认（常见是 `standard`）。
 
 ---
 
