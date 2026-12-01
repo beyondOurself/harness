@@ -985,6 +985,49 @@
   figure.frame-img,figure.tile{margin:0;display:flex;flex-direction:column;min-width:0}
   figure.tile > .frame-img{flex:0 0 auto}
 
+  .shot-zoom{cursor:zoom-in;position:relative}
+  .shot-zoom > img{pointer-events:none}
+  .shot-zoom::after{
+    content:"点击放大";
+    position:absolute;right:.8vw;bottom:.8vh;z-index:2;
+    padding:.35vh .7vw;border:1px solid var(--border-subtle);
+    background:rgba(var(--paper-rgb),.92);color:var(--ink);
+    font-family:var(--mono);font-size:max(11px,1.2vh);letter-spacing:.12em;
+    opacity:.85;pointer-events:none;
+  }
+  .slide.dark .shot-zoom::after{
+    background:rgba(0,0,0,.72);color:var(--paper);border-color:rgba(var(--paper-rgb),.28);
+  }
+  .shot-lightbox{
+    position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;
+    z-index:2147483646;display:none;
+    align-items:center;justify-content:center;
+    padding:3vh 3vw;box-sizing:border-box;
+    background:rgba(8,10,14,.88);
+    backdrop-filter:blur(6px);
+    transform:none!important;filter:none!important;
+  }
+  .shot-lightbox.is-open{display:flex}
+  .shot-lightbox__img{
+    max-width:min(96vw,1600px);max-height:92vh;
+    width:auto;height:auto;object-fit:contain;
+    border:1px solid rgba(255,255,255,.18);background:#111;
+    box-shadow:0 18px 60px rgba(0,0,0,.45);
+  }
+  .shot-lightbox__cap{
+    position:absolute;left:3vw;bottom:2.4vh;
+    color:rgba(255,255,255,.78);font-family:var(--mono);
+    font-size:max(12px,1.4vh);letter-spacing:.14em;
+  }
+  .shot-lightbox__close{
+    position:absolute;top:2vh;right:2vw;appearance:none;
+    border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);
+    color:#fff;padding:.7vh 1.1vw;cursor:pointer;
+    font-family:var(--mono);font-size:max(12px,1.4vh);letter-spacing:.14em;
+  }
+  .shot-lightbox__close:hover{background:rgba(255,255,255,.12)}
+  body.shot-lightbox-open #nav,body.shot-lightbox-open #hint{opacity:.15;pointer-events:none}
+
   /* 瑞士风图文混排: 只用直角、发丝线、单一 accent；图像容器不加圆角/阴影 */
   .swiss-img-split{display:grid;grid-template-columns:5fr 7fr;gap:min(3vw,5.333vh) 3vw;align-items:start;flex:1;min-height:0}
   .swiss-img-split.reverse{grid-template-columns:7fr 5fr}
@@ -1941,7 +1984,7 @@
         <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">五种外壳</h2>
         <p class="body-sm" style="opacity:1">本机 Profile 根：`C:\Users\admin\.dsh\profiles\`</p>
       </div>
-      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:22vh;border:1px solid var(--border-subtle)">
+      <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" data-anim="up" style="max-height:38vh;border:1px solid var(--border-subtle)">
         <img data-image-slot="s16-brief-21x9" src="images/07-web-main.png" alt="dsh web 主界面">
         <figcaption class="img-cap">本机 `dsh web` · 主界面</figcaption>
       </figure>
@@ -1986,7 +2029,7 @@
         <div class="t-meta">WHERE IT WORKS</div>
         <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">地方，和对话</h2>
       </div>
-      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:20vh;border:1px solid var(--border-subtle)">
+      <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" data-anim="up" style="max-height:36vh;border:1px solid var(--border-subtle)">
         <img data-image-slot="s16-brief-21x9" src="images/08-workspace.png" alt="选择工作区">
         <figcaption class="img-cap">Web · 选择工作区 playground / workspace-02</figcaption>
       </figure>
@@ -2029,7 +2072,7 @@
         <h2 class="h-xl-zh" style="font-size:min(4.4vw,7.6vh)">一次任务怎么跑</h2>
         <p class="body-sm" style="opacity:1;max-width:46ch">步骤 = 模型请求 + 工具；轮次 = 排空输入。日志：`C:\Users\admin\.dsh\sessions\`</p>
       </div>
-      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:24vh;border:1px solid var(--border-subtle)">
+      <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" data-anim="up" style="max-height:40vh;border:1px solid var(--border-subtle)">
         <img data-image-slot="s16-brief-21x9" src="images/09-trace.png" alt="轨迹 Tab">
         <figcaption class="img-cap">Web · 轨迹 Tab · 输入 / 模型 / 工具</figcaption>
       </figure>
@@ -2253,7 +2296,7 @@
         <h2 class="h-xl-zh" style="font-size:min(4.6vw,8vh)">三个家</h2>
         <p class="body-sm" style="opacity:1">学习站：`h:\loongzero.com\harness.loongzero.com\`</p>
       </div>
-      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:18vh;border:1px solid var(--border-subtle)">
+      <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" data-anim="up" style="max-height:34vh;border:1px solid var(--border-subtle)">
         <img data-image-slot="s16-brief-21x9" src="images/15-sidebar.png" alt="侧边栏工作区">
         <figcaption class="img-cap">Web · 侧栏工作区 / 会话</figcaption>
       </figure>
@@ -2297,7 +2340,7 @@
         <h2 class="h-xl-zh" style="font-size:min(4.4vw,7.6vh);color:var(--paper)">默认会拦你一手</h2>
         <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">密钥：`C:\Users\admin\.dsh\.credentials.yaml`</p>
       </div>
-      <figure class="frame-img r-16x9 fit-contain pos-top" data-anim="up" style="max-height:20vh;border:1px solid rgba(var(--paper-rgb),.18)">
+      <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" data-anim="up" style="max-height:36vh;border:1px solid rgba(var(--paper-rgb),.18)">
         <img data-image-slot="s16-brief-21x9" src="images/16-permission.png" alt="访问模式">
         <figcaption class="img-cap" style="color:rgba(var(--paper-rgb),.7)">Web · 仅可查看 / 工作区内修改 / 完全权限</figcaption>
       </figure>
@@ -2344,11 +2387,11 @@
         <p class="body-sm" style="opacity:1">入口：`dsh web` 或 `G:\harness\DeepSeek Harness.exe`</p>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1vw">
-        <figure class="frame-img r-16x9 fit-contain pos-top" style="max-height:16vh;border:1px solid var(--border-subtle)">
+        <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" style="max-height:30vh;border:1px solid var(--border-subtle)">
           <img data-image-slot="s15-grid-21x9" src="images/17-settings-models.png" alt="设置模型">
           <figcaption class="img-cap">设置 → 模型</figcaption>
         </figure>
-        <figure class="frame-img r-16x9 fit-contain pos-top" style="max-height:16vh;border:1px solid var(--border-subtle)">
+        <figure class="frame-img r-16x9 fit-contain pos-top shot-zoom" style="max-height:30vh;border:1px solid var(--border-subtle)">
           <img data-image-slot="s16-brief-21x9" src="images/08-workspace.png" alt="选工作区">
           <figcaption class="img-cap">选工作区</figcaption>
         </figure>
@@ -2975,8 +3018,8 @@ function go(n,opts={}){
 document.getElementById('ppt-prev-btn')?.addEventListener('click',e=>{e.stopPropagation();go(idx-1,{force:true});});
 document.getElementById('ppt-next-btn')?.addEventListener('click',e=>{e.stopPropagation();go(idx+1,{force:true});});
 addEventListener('click',e=>{
-  if(overviewOn||document.body.classList.contains('ppt-presenter')||document.body.classList.contains('ppt-preview')||document.body.classList.contains('ppt-audience'))return;
-  if(e.target.closest('#hint,#nav,#overview,#ppt-presenter,#ppt-dialog,button,a,input,textarea,select,label,[role="button"]'))return;
+  if(overviewOn||document.body.classList.contains('ppt-presenter')||document.body.classList.contains('ppt-preview')||document.body.classList.contains('ppt-audience')||document.body.classList.contains('shot-lightbox-open'))return;
+  if(e.target.closest('#hint,#nav,#overview,#ppt-presenter,#ppt-dialog,#shot-lightbox,button,a,input,textarea,select,label,[role="button"],figure.shot-zoom'))return;
   go(idx+1,{force:true});
 });
 
@@ -3510,6 +3553,10 @@ window.__pptPresenter=(()=>{
 /* =============== /演讲者模式 / 观众屏同步 =============== */
 
 addEventListener('keydown',e=>{
+  if(document.body.classList.contains('shot-lightbox-open')){
+    if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();window.__closeShotLightbox?.();}
+    return;
+  }
   if(window.__pptPresenter?.handleKey(e))return;
   if(e.key==='Escape'){e.preventDefault();toggleOverview();return;}
   if(e.key && e.key.toLowerCase()==='b' && !e.metaKey && !e.ctrlKey && !e.altKey){
@@ -3529,6 +3576,7 @@ addEventListener('keydown',e=>{
 
 let wheelTO=null,wheelAcc=0;
 addEventListener('wheel',e=>{
+  if(document.body.classList.contains('shot-lightbox-open'))return;
   wheelAcc+=e.deltaY+e.deltaX;
   if(Math.abs(wheelAcc)>50){
     go(idx+(wheelAcc>0?1:-1));wheelAcc=0;
@@ -4268,6 +4316,61 @@ if(motion){
 
   playSlide(window.__currentSlideIndex || 0);
 }
+</script>
+
+<script>
+(() => {
+  const box = document.createElement('div');
+  box.id = 'shot-lightbox';
+  box.className = 'shot-lightbox';
+  box.hidden = true;
+  box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<button type="button" class="shot-lightbox__close" id="shot-lightbox-close" aria-label="关闭预览">关闭 · ESC</button><img class="shot-lightbox__img" id="shot-lightbox-img" alt=""><div class="shot-lightbox__cap" id="shot-lightbox-cap"></div>';
+  document.body.appendChild(box);
+
+  const img = box.querySelector('#shot-lightbox-img');
+  const cap = box.querySelector('#shot-lightbox-cap');
+  const closeBtn = box.querySelector('#shot-lightbox-close');
+
+  function openShot(src, caption) {
+    img.src = src;
+    img.alt = caption || '';
+    cap.textContent = caption || '点击空白处或按 ESC 关闭';
+    box.hidden = false;
+    box.classList.add('is-open');
+    box.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('shot-lightbox-open');
+  }
+
+  function closeShot() {
+    box.classList.remove('is-open');
+    box.hidden = true;
+    box.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('shot-lightbox-open');
+    img.removeAttribute('src');
+  }
+
+  window.__closeShotLightbox = closeShot;
+
+  document.addEventListener('click', (e) => {
+    const fig = e.target.closest('figure.shot-zoom');
+    if (!fig) return;
+    const shot = fig.querySelector('img');
+    if (!shot || !shot.getAttribute('src')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const caption = (fig.querySelector('figcaption')?.textContent || '').trim();
+    openShot(shot.currentSrc || shot.getAttribute('src'), caption);
+  }, true);
+
+  box.addEventListener('click', (e) => {
+    if (e.target === box || e.target === closeBtn) closeShot();
+  });
+  closeBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeShot();
+  });
+})();
 </script>
 
 </body>
