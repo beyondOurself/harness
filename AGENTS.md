@@ -6,7 +6,8 @@
 
 - **项目**：`harness.loongzero.com` — DeepSeek Harness 中文学习站
 - **形态**：静态文档 + 瑞士风单文件 PPT（MVP）；后续可加静态首页托管
-- **内容准绳**：本机已装 Harness/`dsh` 包说明 + 实测目录；官方站作补充
+- **内容准绳**：本机已装 Harness/`dsh` 包说明 + 仓库内上游镜像 `docs/` + 实测目录；官方站作补充
+- `docs/` 为上游镜像，版本见 `docs/SOURCE.md`；勿把本站通俗改写直接当成上游贡献稿
 
 ## 开发规范
 

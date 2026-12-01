@@ -38,6 +38,10 @@
 
 ## 已完成
 
+- [x] HS-D-005 拉取上游官方 docs 镜像
+  - 范围：`docs/`、`docs/SOURCE.md`、README/TECH_DESIGN 索引
+  - 验收：约 1475 文件；SOURCE 记录提交 `841f76d3`
+
 - [x] HS-D-000 撰写 Harness 学习文档初稿
   - 范围：`Harness学习文档.md`
   - 验收：概念、文件地图、配置对照、上手与排障齐全
@@ -56,5 +60,6 @@
 
 ## 变更记录（近 7 天）
 
+- 2026-12-01：镜像上游 `deepseek-harness/docs` → `docs/`（commit 841f76d3）
 - 2026-12-01：新增 `guizang-ppt-harness` Skill；文档交叉引用 PPT 维护流程
 - 2026-12-01：落盘模版文档；学习文档与 PPT 初稿标为已完成；待开发列入首页与托管

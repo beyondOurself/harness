@@ -25,6 +25,7 @@ harness.loongzero.com/
 ├─ RESEARCH.md / PRD.md / TECH_DESIGN.md / AGENTS.md
 ├─ DESIGN.md / README.md / TODO.md / .cursorignore
 ├─ Harness学习文档.md          # 主学习文档
+├─ docs/                       # 上游 deepseek-harness/docs 镜像（SOURCE.md 记提交）
 ├─ ppt/
 │  ├─ index.html               # 演示入口（打开即用）
 │  ├─ slides-body.html         # 幻灯片片段源（便于改文案）
@@ -36,9 +37,11 @@ harness.loongzero.com/
 
 ## 内容与口径约定
 
-- 概念真源优先级：本机 `dsh` 包 README > 实测目录 > 官方站
+- 概念真源优先级：本机 `dsh` 包 README ≈ 仓库内 `docs/` 上游镜像 > 实测目录 > 官方站页面
+- `docs/` 来自 https://github.com/deepseek-ai/deepseek-harness/tree/master/docs ，版本见 `docs/SOURCE.md`；更新时重新 sparse/clone 覆盖并改 SOURCE 提交号
 - 文档中本机绝对路径可写示例；发布到公网时改为 `~\.dsh` / `$DSH_HOME` 等符号路径
 - PPT `data-slide-id` 稳定；演讲备注与页面 ID 对齐
+- 本站通俗稿（`Harness学习文档.md` / PPT）与上游冲突时：技术事实以上游/`dsh` 为准，表述可保持通俗
 
 ## 关键技术方案
 

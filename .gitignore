@@ -7,5 +7,6 @@ dist/
 .idea/
 .vscode/
 *.bak
+.tmp-*/
 **/.credentials.yaml
 **/*.credentials.*

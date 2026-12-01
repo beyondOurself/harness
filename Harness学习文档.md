@@ -328,6 +328,13 @@ dsh plugin --profile web add <包名>        # 给 web Profile 装插件
 
 ## 14. 延伸阅读（本机可直接打开）
 
+本仓库 `docs/`：上游官方文档镜像（来源与提交见 `docs/SOURCE.md`）。建议先看：
+
+- `docs/glossary.zh.md` — 术语表
+- `docs/architecture.zh.md` — 架构
+- `docs/user/` — 用户指南
+- `docs/cli-help.zh.md` — CLI 帮助
+
 `G:\nodejs\node_modules\@deepseek-ai\dsh\README.zh.md`（启动器与 Profile）
 `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\<插件名>\README.zh.md`（每个插件的中文说明，推荐先读 `dsh-base`、`dsh-agent-instructions`、`dsh-skill-filesystem`、`dsh-plan-mode`、`dsh-goal`、`dsh-tool-subagent`、`dsh-mcp-client`）
 官方快速上手：https://deepseek-harness.github.io/deepseek-harness/guide/quickstart
