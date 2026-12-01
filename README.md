@@ -15,7 +15,8 @@ DeepSeek Harness 中文学习站：概念文档 + 瑞士风翻页演示。
 | `Harness学习文档.md` | 主学习文档 |
 | `docs/` | 上游官方文档镜像（见 `docs/SOURCE.md`） |
 | `ppt/index.html` | 概念演示入口 |
-| `ppt/大纲-v1.md` | PPT 大纲 |
+| `ppt/大纲-v2.md` | PPT 大纲（现行） |
+| `ppt/大纲-v1.md` | PPT 大纲（旧） |
 | `DESIGN.md` | UI 规范 |
 | `TODO.md` | 任务进度 |
 | `AGENTS.md` | 协作与开发约束 |

@@ -23,10 +23,6 @@
   - 验收：公网可打开文档与 PPT
   - 来源：PRD F5
 
-- [ ] HS-D-003 文档路径改为可发布符号路径
-  - 范围：`Harness学习文档.md`
-  - 验收：去掉不必要的本机绝对盘符；保留 `~\.dsh` / `$DSH_HOME`
-
 - [ ] HS-D-004 概念词典页（可搜索名词）
   - 范围：新 md 或静态页
   - 验收：六个核心词 + 功能名可检索
@@ -37,6 +33,14 @@
 （无）
 
 ## 已完成
+
+- [x] HS-D-006 基于 docs/ 重写学习文档与演示
+  - 范围：`Harness学习文档.md`、`ppt/大纲-v2.md`、`ppt/slides-body.html`、`ppt/index.html`
+  - 验收：学习文档覆盖架构/用户指南/进阶；PPT 20 页；presenter 0 error、swiss passed
+
+- [x] HS-D-003 文档路径改为可发布符号路径
+  - 范围：`Harness学习文档.md`
+  - 验收：公网口径用 `~\.dsh` / `$DSH_HOME`
 
 - [x] HS-D-005 拉取上游官方 docs 镜像
   - 范围：`docs/`、`docs/SOURCE.md`、README/TECH_DESIGN 索引
@@ -60,6 +64,7 @@
 
 ## 变更记录（近 7 天）
 
+- 2026-12-01：基于 `docs/` 重写 `Harness学习文档.md`；PPT 扩至 20 页（大纲 v2）；presenter/swiss 通过
 - 2026-12-01：镜像上游 `deepseek-harness/docs` → `docs/`（commit 841f76d3）
 - 2026-12-01：新增 `guizang-ppt-harness` Skill；文档交叉引用 PPT 维护流程
 - 2026-12-01：落盘模版文档；学习文档与 PPT 初稿标为已完成；待开发列入首页与托管

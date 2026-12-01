@@ -1,17 +1,18 @@
+<!-- SLIDES_HERE · Harness 概念入门 v2 · Swiss IKB · 20 页 -->
 <section class="slide accent" data-animate="hero" data-layout="SWISS-COVER-ASCII" data-slide-id="cover">
   <div class="canvas-card">
     <canvas class="ascii-bg" aria-hidden="true"></canvas>
     <div class="chrome-min">
       <div class="l">DeepSeek Harness · 概念入门</div>
-      <div class="r">FN · 26.05.01 · 01 / 15</div>
+      <div class="r">FN · 26.12.01 · 01 / 20</div>
     </div>
     <div style="flex:1;padding:0;display:grid;grid-template-rows:auto 1fr auto;gap:2.6vh">
-      <div data-anim="kicker" class="t-meta" style="color:rgba(var(--accent-on-rgb),.78);letter-spacing:.22em">CONCEPTS · GLOSSARY</div>
+      <div data-anim="kicker" class="t-meta" style="color:rgba(var(--accent-on-rgb),.78);letter-spacing:.22em">CONCEPTS · DOCS MIRROR</div>
       <h1 data-anim="title" style="align-self:center;font-family:var(--sans),var(--sans-zh);font-weight:200;font-size:min(9.2vw,16vh);line-height:.94;letter-spacing:-.025em;color:var(--accent-on)">先把名词<br/>说<span style="font-weight:400">清楚</span></h1>
       <div data-anim="bottom" style="display:grid;grid-template-rows:auto auto;gap:1.6vh;border-top:1px solid rgba(var(--accent-on-rgb),.22);padding-top:2vh">
-        <div data-anim="lead" class="lead" style="max-width:52ch;color:rgba(var(--accent-on-rgb),.86)">给零基础：Harness 是什么、有哪些功能名、它们各自管什么。</div>
+        <div data-anim="lead" class="lead" style="max-width:52ch;color:rgba(var(--accent-on-rgb),.86)">对照官方 docs：Harness 是什么、配置怎么叠、功能名各自管什么。</div>
         <div style="display:flex;justify-content:space-between;align-items:end">
-          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.6)">桌面版 0.2.1-rc.5 · 自学约 18 分钟</div>
+          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.6)">学习文档 v2 · 自学约 22 分钟</div>
           <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.6)">→ 方向键翻页</div>
         </div>
       </div>
@@ -24,14 +25,14 @@
     <div class="split-half">
       <div class="half b-ink" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between">
         <div class="chrome-min" style="margin-bottom:0">
-          <div class="l">02 / 15</div>
+          <div class="l">02 / 20</div>
           <div class="r">WHAT</div>
         </div>
         <div data-anim="manifesto" style="display:flex;flex-direction:column;gap:2vh">
           <div class="t-meta" style="color:rgba(var(--paper-rgb),.7);letter-spacing:.22em">ONE SENTENCE</div>
-          <h2 class="kpi-thin" style="font-family:var(--sans),var(--sans-zh);font-size:min(6.4vw,11.2vh);line-height:.96;letter-spacing:-.03em;font-weight:200;color:var(--paper)">Harness<br/>= AI 干活的<br/><span style="font-weight:400">底座</span></h2>
+          <h2 class="kpi-thin" style="font-family:var(--sans),var(--sans-zh);font-size:min(6.4vw,11.2vh);line-height:.96;letter-spacing:-.03em;font-weight:200;color:var(--paper)">Harness<br/>= 万物皆插件的<br/><span style="font-weight:400">Agent 底座</span></h2>
         </div>
-        <div class="t-meta" style="color:rgba(var(--paper-rgb),.55);border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">不是聊天框 · 是可插拔的 Agent 运行时</div>
+        <div class="t-meta" style="color:rgba(var(--paper-rgb),.55);border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">不是聊天框 · 是可替换的运行时</div>
       </div>
       <div class="half b-grey" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between">
         <div class="chrome-min">
@@ -39,11 +40,11 @@
           <div class="r">S03</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:2.4vh;flex:1;justify-content:center">
-          <p class="lead" style="max-width:34ch;opacity:1">你发一句话，它能读项目、改文件、跑命令、维护计划，危险操作会先问你。</p>
+          <p class="lead" style="max-width:34ch;opacity:1">你发一句话，它能读项目、改文件、跑命令、维护计划；危险操作会先问你。</p>
           <ul class="takeaway-list" style="list-style:none;display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--border-subtle);padding-top:2vh">
-            <li style="display:grid;grid-template-columns:auto 1fr;gap:1.2vw;align-items:start"><span class="t-meta">01</span><span class="body" style="opacity:1">桌面 / 网页 / 命令行只是外壳不同</span></li>
+            <li style="display:grid;grid-template-columns:auto 1fr;gap:1.2vw;align-items:start"><span class="t-meta">01</span><span class="body" style="opacity:1">桌面 / Web / CLI / SDK 只是外壳</span></li>
             <li style="display:grid;grid-template-columns:auto 1fr;gap:1.2vw;align-items:start"><span class="t-meta">02</span><span class="body" style="opacity:1">真正干活的是一层层插件</span></li>
-            <li style="display:grid;grid-template-columns:auto 1fr;gap:1.2vw;align-items:start"><span class="t-meta">03</span><span class="body" style="opacity:1">口诀：万物皆插件</span></li>
+            <li style="display:grid;grid-template-columns:auto 1fr;gap:1.2vw;align-items:start"><span class="t-meta">03</span><span class="body" style="opacity:1">底层框架叫 Cordis</span></li>
           </ul>
         </div>
       </div>
@@ -55,7 +56,7 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">核心名词 · Six Concepts</div>
-      <div class="r">03 / 15</div>
+      <div class="r">03 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
       <div class="t-meta">GLOSSARY · FIRST PASS</div>
@@ -66,38 +67,75 @@
         <i data-lucide="rocket"></i>
         <span class="nb-corner">01</span>
         <div class="ttl">dsh</div>
-        <p class="desc">启动器。决定用哪套配置启动 Agent。</p>
+        <p class="desc">启动器。决定用哪套 Profile 启动。</p>
       </article>
       <article class="sub-card">
         <i data-lucide="layers"></i>
         <span class="nb-corner">02</span>
         <div class="ttl">Profile</div>
-        <p class="desc">配置档。desktop / web / headless 各一套。</p>
+        <p class="desc">配置档。desktop / web / headless / sdk / acp。</p>
       </article>
       <article class="sub-card accent">
         <i data-lucide="puzzle"></i>
         <span class="nb-corner">03</span>
         <div class="ttl">Plugin</div>
-        <p class="desc">最小功能块：读文件、跑命令、计划模式……</p>
+        <p class="desc">最小功能块：读文件、计划模式、MCP……</p>
       </article>
       <article class="sub-card">
         <i data-lucide="folder-open"></i>
         <span class="nb-corner">04</span>
         <div class="ttl">Workspace</div>
-        <p class="desc">工作区。你让它干活的那个项目目录。</p>
+        <p class="desc">工作区。你让它干活的项目目录。</p>
       </article>
       <article class="sub-card">
         <i data-lucide="messages-square"></i>
         <span class="nb-corner">05</span>
         <div class="ttl">Session</div>
-        <p class="desc">会话。一次对话记录，可恢复、可 fork。</p>
+        <p class="desc">会话日志。可恢复、可 fork。</p>
       </article>
       <article class="sub-card">
         <i data-lucide="bot"></i>
         <span class="nb-corner">06</span>
         <div class="ttl">Agent</div>
-        <p class="desc">智能体。能读改跑、委派子任务、维护目标。</p>
+        <p class="desc">智能体。读改跑、委派、维护目标。</p>
       </article>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-animate="stack-build" data-layout="S05" data-slide-id="cordis">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">框架 · Cordis</div>
+      <div class="r">04 / 20</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
+      <div class="t-meta">NO PRIVILEGED KERNEL</div>
+      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">插件挂到旁边</h2>
+      <p class="body" style="max-width:52ch;opacity:.85">Cordis 让插件向共享上下文贡献服务、类型化事件与可逆副作用。卸载即撤销。连 agent loop 本身也是插件。</p>
+    </div>
+    <div class="stack-row" data-anim="up">
+      <div class="stack-block b-grey">
+        <div class="layer-nb">01</div>
+        <i data-lucide="box" class="lucide"></i>
+        <div class="layer-ttl">Service</div>
+        <div class="layer-desc">声明能力：ctx.tools、ctx.fs、ctx.sessions……</div>
+        <div class="layer-tag">Definition</div>
+      </div>
+      <div class="stack-block b-ink">
+        <div class="layer-nb">02</div>
+        <i data-lucide="cpu" class="lucide"></i>
+        <div class="layer-ttl">Provider</div>
+        <div class="layer-desc">真正实现：本地沙箱、远程、适配器。</div>
+        <div class="layer-tag">Seam</div>
+      </div>
+      <div class="stack-block b-accent">
+        <div class="layer-nb">03</div>
+        <i data-lucide="wrench" class="lucide"></i>
+        <div class="layer-ttl">Consumer</div>
+        <div class="layer-desc">面向模型的工具吃这些服务。</div>
+        <div class="layer-tag">Tools</div>
+      </div>
     </div>
   </div>
 </section>
@@ -106,33 +144,33 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">架构 · Three Layers</div>
-      <div class="r">04 / 15</div>
+      <div class="r">05 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
       <div class="t-meta">HOW IT STACKS</div>
       <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">三层叠起来</h2>
-      <p class="body" style="max-width:48ch;opacity:.85">从下往上：启动 → 选配置档 → 插件真正干活。你平时只改最上面的覆盖。</p>
+      <p class="body" style="max-width:48ch;opacity:.85">从下往上：启动 → 选配置档 → 插件干活。你平时只改最上面的覆盖。</p>
     </div>
     <div class="stack-row" data-anim="up">
       <div class="stack-block b-grey">
         <div class="layer-nb">L1</div>
         <i data-lucide="terminal" class="lucide"></i>
         <div class="layer-ttl">启动器 dsh</div>
-        <div class="layer-desc">命令行或桌面壳。负责选 Profile、打印地址、传参数。</div>
-        <div class="layer-tag">G:\harness · dsh</div>
+        <div class="layer-desc">CLI 或桌面壳。选 Profile、传参数、打印 URL。</div>
+        <div class="layer-tag">dsh / Electron</div>
       </div>
       <div class="stack-block b-ink">
         <div class="layer-nb">L2</div>
         <i data-lucide="box" class="lucide"></i>
         <div class="layer-ttl">Profile</div>
-        <div class="layer-desc">一套有序插件组合。desktop 给桌面，web 给浏览器，headless 跑一次性任务。</div>
+        <div class="layer-desc">有序组合包 + 你的 patch。数据在 $DSH_HOME。</div>
         <div class="layer-tag">~\.dsh\profiles\</div>
       </div>
       <div class="stack-block b-accent">
         <div class="layer-nb">L3</div>
         <i data-lucide="blocks" class="lucide"></i>
         <div class="layer-ttl">Plugins</div>
-        <div class="layer-desc">模型、工具、技能、权限、MCP……功能名几乎都来自这里。</div>
+        <div class="layer-desc">模型、工具、Skill、权限、MCP……</div>
         <div class="layer-tag">dsh-base + …</div>
       </div>
     </div>
@@ -143,7 +181,7 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">组合方式 · Profile Stack</div>
-      <div class="r">05 / 15</div>
+      <div class="r">06 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.6vh">
       <div style="height:2px;width:80px;background:var(--accent)"></div>
@@ -153,23 +191,62 @@
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">
         <div class="t-meta" style="color:rgba(var(--paper-rgb),.55)">— 01 / PROFILE</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--paper)">Profile</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">一套运行配置。改 `package.json` 决定装哪些包。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">一套运行配置。`package.json` 决定 bundles。</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">
         <div class="t-meta" style="color:rgba(var(--paper-rgb),.55)">— 02 / BUNDLE</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--paper)">Bundle</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">组合包。一包预设好的插件补丁，按列表顺序叠加。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">组合包。预设插件补丁，按列表顺序叠加。</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid var(--accent);padding-top:2vh">
         <div class="t-meta" style="color:var(--accent-on)">— 03 / PATCH</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--accent-on)">Patch</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">你的覆盖。写在 `cordis.patch.yml`，按 id 整块替换。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">按 id 整块替换。写在 `cordis.patch.yml`。</p>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.4vh;border-top:1px solid rgba(var(--paper-rgb),.22);padding-top:2vh">
         <div class="t-meta" style="color:rgba(var(--paper-rgb),.55)">— 04 / PLUGIN</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.2vw,3.8vh);color:var(--paper)">Plugin</h3>
-        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">最小单元。例如 `dsh-tool-fs` 负责读写文件。</p>
+        <p class="body-sm" style="color:rgba(var(--paper-rgb),.78);opacity:1">最小单元。例如 `dsh-tool-fs`。</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide light" data-animate="field-notes" data-layout="S16" data-slide-id="shipped-profiles">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">随附 Profile</div>
+      <div class="r">07 / 20</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
+      <div class="t-meta">SHIPPED TEMPLATES</div>
+      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">五种外壳</h2>
+    </div>
+    <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
+      <article class="sub-card">
+        <div class="ttl">desktop</div>
+        <p class="desc">Electron。保留名，只能开桌面程序。</p>
+      </article>
+      <article class="sub-card accent">
+        <div class="ttl">web</div>
+        <p class="desc">`dsh web`。浏览器 GUI + token URL。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">headless</div>
+        <p class="desc">一次性任务，答完退出。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">sdk</div>
+        <p class="desc">JSON-RPC stdio，给程序调用。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">sdk-minimal</div>
+        <p class="desc">不叠 dsh-base 的极简树。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">acp</div>
+        <p class="desc">Agent Client Protocol 自动化。</p>
+      </article>
     </div>
   </div>
 </section>
@@ -178,7 +255,7 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">工作区 vs 会话</div>
-      <div class="r">06 / 15</div>
+      <div class="r">08 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
       <div class="t-meta">WHERE IT WORKS</div>
@@ -190,19 +267,19 @@
         <div class="col-ttl">工作区</div>
         <p class="col-desc">磁盘上的项目文件夹。不选工作区，输入框是灰的。</p>
         <ul class="col-list">
-          <li>对应真实路径，例如 `H:\Deepseek\harness\workspace-02`</li>
+          <li>对应真实项目路径</li>
           <li>Agent 默认只在这里读写</li>
-          <li>列表存在 `storages\workspace.json`</li>
+          <li>列表在 `storages/workspace.json`</li>
         </ul>
       </div>
       <span class="vrule"></span>
       <div class="col accent">
         <div class="col-tag"><span class="num">B</span> Session</div>
         <div class="col-ttl">会话</div>
-        <p class="col-desc">一次持续对话。关软件再开还能接着聊。</p>
+        <p class="col-desc">仅追加的事件日志。关软件再开还能接着聊。</p>
         <ul class="col-list">
-          <li>落在 `~\.dsh\sessions\` 下</li>
-          <li>文件是压缩的 `session.v4.jsonl.zstd`</li>
+          <li>落在 `~\.dsh\sessions\`</li>
+          <li>`session.vN.jsonl.zstd`</li>
           <li>可恢复、可 fork、可归档</li>
         </ul>
       </div>
@@ -210,40 +287,40 @@
   </div>
 </section>
 
-<section class="slide light" data-animate="timeline-walk" data-layout="S11" data-slide-id="agent-loop">
+<section class="slide light" data-animate="timeline-walk" data-layout="S11" data-slide-id="turn-flow">
   <div class="canvas-card">
     <div class="chrome-min">
-      <div class="l">一次任务怎么跑</div>
-      <div class="r">07 / 15</div>
+      <div class="l">轮次与步骤</div>
+      <div class="r">09 / 20</div>
     </div>
     <div data-anim="line" style="display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:end">
       <div style="display:flex;flex-direction:column;gap:1.2vh">
-        <div class="t-meta">AGENT LOOP</div>
-        <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">五步闭环</h2>
+        <div class="t-meta">TURN / STEP</div>
+        <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">一次任务怎么跑</h2>
       </div>
-      <p class="body" style="max-width:40ch;opacity:.85;margin-bottom:.4vh">你发一句指令后，Agent 大致按这条线工作；危险步骤会停下来等你点批准。</p>
+      <p class="body" style="max-width:42ch;opacity:.85;margin-bottom:.4vh">步骤 = 模型请求 + 工具；轮次 = 排空输入直到不再欠工作。模型可见即已记入日志。</p>
     </div>
     <div class="timeline-h" data-anim="up">
       <div class="tl-row" style="grid-template-columns:repeat(5,1fr)">
         <div class="th-node up">
           <span class="dot"></span>
-          <div class="label"><span class="yr">01</span><span class="name">读指令</span><span class="desc">理解目标</span></div>
+          <div class="label"><span class="yr">01</span><span class="name">领输入</span><span class="desc">turn/start</span></div>
         </div>
         <div class="th-node down">
           <span class="dot"></span>
-          <div class="label"><span class="yr">02</span><span class="name">探项目</span><span class="desc">读文件/搜代码</span></div>
+          <div class="label"><span class="yr">02</span><span class="name">组装</span><span class="desc">提示词+工具</span></div>
         </div>
         <div class="th-node up accent">
           <span class="dot"></span>
-          <div class="label"><span class="yr">03</span><span class="name">做计划</span><span class="desc">Todo / Goal</span></div>
+          <div class="label"><span class="yr">03</span><span class="name">流式回答</span><span class="desc">llm/stream</span></div>
         </div>
         <div class="th-node down">
           <span class="dot"></span>
-          <div class="label"><span class="yr">04</span><span class="name">动手改</span><span class="desc">写文件/跑命令</span></div>
+          <div class="label"><span class="yr">04</span><span class="name">跑工具</span><span class="desc">fs/shell/…</span></div>
         </div>
         <div class="th-node up">
           <span class="dot"></span>
-          <div class="label"><span class="yr">05</span><span class="name">回报你</span><span class="desc">结果与下一步</span></div>
+          <div class="label"><span class="yr">05</span><span class="name">收束</span><span class="desc">turn/end</span></div>
         </div>
       </div>
     </div>
@@ -254,7 +331,7 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">为什么不是普通聊天</div>
-      <div class="r">08 / 15</div>
+      <div class="r">10 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
       <div class="t-meta">BEFORE / AFTER</div>
@@ -266,7 +343,7 @@
         <div class="col-ttl" style="color:var(--paper)">只会说话</div>
         <p class="col-desc" style="color:rgba(var(--paper-rgb),.75)">给你建议文案，真正改代码还得你自己复制粘贴。</p>
         <ul class="col-list" style="border-top-color:rgba(var(--paper-rgb),.2)">
-          <li style="color:rgba(var(--paper-rgb),.8)">看不到你的仓库结构</li>
+          <li style="color:rgba(var(--paper-rgb),.8)">看不到仓库结构</li>
           <li style="color:rgba(var(--paper-rgb),.8)">不能执行本地命令</li>
           <li style="color:rgba(var(--paper-rgb),.8)">没有跨轮长期目标</li>
         </ul>
@@ -290,7 +367,7 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">功能名称速查</div>
-      <div class="r">09 / 15</div>
+      <div class="r">11 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
       <div class="t-meta">FEATURE NAMES</div>
@@ -303,7 +380,7 @@
       </article>
       <article class="sub-card">
         <div class="ttl">Goal</div>
-        <p class="desc">长期完成目标，跨多轮、重启仍在。</p>
+        <p class="desc">同会话持久完成目标，有 Round 上限。</p>
       </article>
       <article class="sub-card accent">
         <div class="ttl">Subagent</div>
@@ -325,11 +402,44 @@
   </div>
 </section>
 
+<section class="slide light" data-animate="why-now" data-layout="S18" data-slide-id="plan-goal">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">Plan 与 Goal</div>
+      <div class="r">12 / 20</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh;margin-bottom:3vh">
+      <div class="t-meta">SOFT GUIDE · DURABLE OBJECTIVE</div>
+      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">两种「别乱跑」</h2>
+    </div>
+    <div data-anim="up" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2vw;flex:1;align-items:stretch">
+      <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--ink);padding-top:2vh">
+        <div class="t-cat">01 · PLAN</div>
+        <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh)">计划模式</h3>
+        <p class="body" style="opacity:.85">软指引。与沙箱/审批独立。退出时要交完整 markdown 计划给你审。</p>
+        <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em">P</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--ink);padding-top:2vh">
+        <div class="t-cat">02 · GOAL</div>
+        <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh)">同会话目标</h3>
+        <p class="body" style="opacity:.85">active / paused / blocked / complete。不是调度器，也不是新对话。</p>
+        <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em">G</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:2px solid var(--accent);padding-top:2vh">
+        <div class="t-cat accent">03 · 注意</div>
+        <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh);color:var(--accent-ink)">恢复要再授权</h3>
+        <p class="body" style="opacity:.85">Goal 激活态不随日志回放；fork/恢复后需人类再次授权才续跑。</p>
+        <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em;color:var(--accent-display)">!</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="slide light" data-animate="why-now" data-layout="S18" data-slide-id="agents-skills">
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">让它更懂你的项目</div>
-      <div class="r">10 / 15</div>
+      <div class="r">13 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh;margin-bottom:3vh">
       <div class="t-meta">CONTEXT INJECTION</div>
@@ -339,21 +449,60 @@
       <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--ink);padding-top:2vh">
         <div class="t-cat">01 · AGENTS.md</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh)">项目指令</h3>
-        <p class="body" style="opacity:.85">放在仓库根：构建命令、规范、禁区。启动时自动注入。</p>
+        <p class="body" style="opacity:.85">由宽到窄加载。构建命令、规范、禁区。性价比最高。</p>
         <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em">A</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:1px solid var(--ink);padding-top:2vh">
         <div class="t-cat">02 · Skill</div>
         <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh)">专项技能</h3>
-        <p class="body" style="opacity:.85">`SKILL.md` 小册子。项目 `.dsh/skills` 或用户 `~\.dsh\skills`。</p>
+        <p class="body" style="opacity:.85">`SKILL.md`。项目 `.dsh/skills` 优先于用户 `~\.dsh\skills`。</p>
         <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em">S</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:1.6vh;border-top:2px solid var(--accent);padding-top:2vh">
         <div class="t-cat accent">03 · 本地优先</div>
-        <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh);color:var(--accent-ink)">写一份就够</h3>
-        <p class="body" style="opacity:.85">提升效果性价比最高：先写 `AGENTS.md`，再按需加 Skill。</p>
+        <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2.4vw,4.2vh);color:var(--accent-ink)">先写一份</h3>
+        <p class="body" style="opacity:.85">先 AGENTS.md，再按需加 Skill。改正文通常不必重启。</p>
         <div style="margin-top:auto;font-family:var(--sans);font-weight:200;font-size:min(6.4vw,11vh);line-height:.9;letter-spacing:-.04em;color:var(--accent-display)">1</div>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide dark" data-animate="grid-reveal" data-layout="S04" data-slide-id="mcp-schedule">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">MCP · Schedule · 跨 Session</div>
+      <div class="r">14 / 20</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
+      <div class="t-meta">EXTENSIONS</div>
+      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh);color:var(--paper)">三条进阶线</h2>
+    </div>
+    <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
+      <article class="sub-card ink">
+        <div class="ttl">MCP</div>
+        <p class="desc">暴露为 `mcp__server__tool`。DSH 不负责装服务器。</p>
+      </article>
+      <article class="sub-card ink">
+        <div class="ttl">记忆参考</div>
+        <p class="desc">Memorix / Reference Memory / Engram 默认关闭。</p>
+      </article>
+      <article class="sub-card accent">
+        <div class="ttl">Schedule</div>
+        <p class="desc">提醒与自动化任务页；宿主关则停。</p>
+      </article>
+      <article class="sub-card ink">
+        <div class="ttl">session_send</div>
+        <p class="desc">Web 跨 Session 发消息，默认禁用。</p>
+      </article>
+      <article class="sub-card ink">
+        <div class="ttl">插件市场</div>
+        <p class="desc">实验性自定义索引；安装前核对来源。</p>
+      </article>
+      <article class="sub-card ink">
+        <div class="ttl">Webhook</div>
+        <p class="desc">可选 GitHub PR 评审会话 overlay。</p>
+      </article>
     </div>
   </div>
 </section>
@@ -362,37 +511,37 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">本机文件对应关系</div>
-      <div class="r">11 / 15</div>
+      <div class="r">15 / 20</div>
     </div>
     <div data-anim="line" style="display:grid;grid-template-columns:1fr 1.2fr;gap:3vw;align-items:end">
       <div style="display:flex;flex-direction:column;gap:1.2vh">
         <div class="t-meta">FILE MAP</div>
         <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">三个家</h2>
       </div>
-      <p class="body" style="opacity:.85">搞清这三处，就知道“程序在哪、配置在哪、项目在哪”。</p>
+      <p class="body" style="opacity:.85">搞清这三处，就知道程序在哪、配置在哪、项目在哪。</p>
     </div>
     <div data-anim="up" style="flex:1;display:grid;grid-template-rows:1fr auto;gap:3vh;margin-top:4vh">
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;align-items:stretch">
         <div class="card-fill" style="padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh">
           <div class="t-meta">01 · APP</div>
-          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2vw,3.4vh)">G:\harness</div>
-          <p class="body-sm" style="opacity:1">桌面程序本体。`DeepSeek Harness.exe`，一般别手改。</p>
+          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.6vw,2.8vh)">G:\harness</div>
+          <p class="body-sm" style="opacity:1">`DeepSeek Harness.exe`。别手改。</p>
         </div>
         <div class="card-accent" style="padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh">
           <div class="t-meta">02 · DATA</div>
-          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2vw,3.4vh)">~\.dsh</div>
-          <p class="body-sm" style="opacity:1">配置、会话、密钥、插件市场缓存。改配置主要来这里。</p>
+          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.6vw,2.8vh)">C:\Users\admin\.dsh</div>
+          <p class="body-sm" style="opacity:1">配置、会话、密钥。改这里。</p>
         </div>
         <div class="card-fill" style="padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh">
-          <div class="t-meta">03 · WORK</div>
-          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(2vw,3.4vh)">你的项目目录</div>
-          <p class="body-sm" style="opacity:1">Workspace。Agent 实际读写的代码就在这里。</p>
+          <div class="t-meta">03 · CLI</div>
+          <div style="font-family:var(--sans),var(--sans-zh);font-weight:300;font-size:min(1.6vw,2.8vh)">G:\nodejs\…\dsh</div>
+          <p class="body-sm" style="opacity:1">全局 CLI + 插件 README。</p>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;border-top:1px solid var(--border-subtle);padding-top:2vh">
-        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">cordis.patch.yml</p></div>
-        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">.credentials.yaml</p></div>
-        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">AGENTS.md</p></div>
+        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">…\profiles\desktop\cordis.patch.yml</p></div>
+        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">C:\Users\admin\.dsh\.credentials.yaml</p></div>
+        <div><div class="t-meta">KEY FILE</div><p class="body-sm" style="opacity:1;margin-top:.8vh">项目根 AGENTS.md</p></div>
       </div>
     </div>
   </div>
@@ -401,29 +550,29 @@
 <section class="slide dark" data-animate="grid-reveal" data-layout="S04" data-slide-id="permission">
   <div class="canvas-card">
     <div class="chrome-min">
-      <div class="l">权限与安全名词</div>
-      <div class="r">12 / 15</div>
+      <div class="l">权限 · 代理 · 密钥</div>
+      <div class="r">16 / 20</div>
     </div>
     <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
-      <div class="t-meta">PERMISSIONS</div>
+      <div class="t-meta">SAFETY</div>
       <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh);color:var(--paper)">默认会拦你一手</h2>
     </div>
     <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
       <article class="sub-card ink">
         <div class="ttl">workspace-write</div>
-        <p class="desc">默认：只能写工作区里的文件。</p>
+        <p class="desc">默认：只能写工作区 + 审批 ask。</p>
       </article>
       <article class="sub-card ink">
-        <div class="ttl">Approval · ask</div>
-        <p class="desc">危险操作先弹窗问你批准。</p>
+        <div class="ttl">Sandbox</div>
+        <p class="desc">限制命令与写入范围。</p>
       </article>
       <article class="sub-card accent">
-        <div class="ttl">Sandbox</div>
-        <p class="desc">沙箱限制命令与写入范围。</p>
+        <div class="ttl">HTTP(S)_PROXY</div>
+        <p class="desc">读环境变量；不读系统代理。</p>
       </article>
       <article class="sub-card ink">
         <div class="ttl">danger-full-access</div>
-        <p class="desc">放开限制。仅排障时用，别常开。</p>
+        <p class="desc">放开限制。仅排障，别常开。</p>
       </article>
       <article class="sub-card ink">
         <div class="ttl">Credentials</div>
@@ -431,7 +580,7 @@
       </article>
       <article class="sub-card ink">
         <div class="ttl">FEEDBACK_ONLY</div>
-        <p class="desc">默认遥测：只在你反馈时上传。</p>
+        <p class="desc">默认遥测：显式反馈才上传。</p>
       </article>
     </div>
   </div>
@@ -441,14 +590,14 @@
   <div class="canvas-card">
     <div class="chrome-min">
       <div class="l">上手五步</div>
-      <div class="r">13 / 15</div>
+      <div class="r">17 / 20</div>
     </div>
     <div data-anim="line" style="display:grid;grid-template-columns:auto 1fr;gap:3vw;align-items:end">
       <div style="display:flex;flex-direction:column;gap:1.2vh">
         <div class="t-meta">GET STARTED</div>
         <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">今天就能做</h2>
       </div>
-      <p class="body" style="max-width:42ch;opacity:.85;margin-bottom:.4vh">按顺序做完，概念就从“听过”变成“用过”。</p>
+      <p class="body" style="max-width:42ch;opacity:.85;margin-bottom:.4vh">按顺序做完，概念就从「听过」变成「用过」。</p>
     </div>
     <div class="timeline-h" data-anim="up">
       <div class="tl-row" style="grid-template-columns:repeat(5,1fr)">
@@ -483,7 +632,7 @@
     <span class="dot-mat xl" style="right:0;top:0;width:34vw;height:34vw;position:absolute"></span>
     <div class="chrome-min" style="position:relative;z-index:1">
       <div class="l">记忆口诀</div>
-      <div class="r">14 / 15</div>
+      <div class="r">18 / 20</div>
     </div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:3vh;position:relative;z-index:1;padding-right:10vw">
       <div class="t-meta">MANTRA</div>
@@ -497,13 +646,52 @@
   </div>
 </section>
 
+<section class="slide light" data-animate="field-notes" data-layout="S16" data-slide-id="docs-map">
+  <div class="canvas-card">
+    <div class="chrome-min">
+      <div class="l">官方 docs 阅读地图</div>
+      <div class="r">19 / 20</div>
+    </div>
+    <div data-anim="line" style="display:flex;flex-direction:column;gap:1.2vh">
+      <div class="t-meta">SOURCE OF TRUTH</div>
+      <h2 class="h-xl-zh" style="font-size:min(5.2vw,9.2vh)">还要深挖就进 docs/</h2>
+    </div>
+    <div class="sub-grid-3-2" data-anim="up" style="margin-top:3vh">
+      <article class="sub-card">
+        <div class="ttl">glossary</div>
+        <p class="desc">术语表：Turn、Goal、Seam、Ralph……</p>
+      </article>
+      <article class="sub-card accent">
+        <div class="ttl">architecture</div>
+        <p class="desc">组合、轮次流程、扩展点。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">user/guide</div>
+        <p class="desc">模型、日程、MCP、代理、SDK。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">subsystems</div>
+        <p class="desc">每个能力一页 + Cordis API。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">cli-help</div>
+        <p class="desc">启动器与各 profile 完整帮助。</p>
+      </article>
+      <article class="sub-card">
+        <div class="ttl">cookbook</div>
+        <p class="desc">加包、加工具、加适配器。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="slide split" data-animate="split-statement" data-layout="SWISS-CLOSING-ASCII" data-slide-id="closing">
   <div class="canvas-card">
     <div class="split-half">
       <div class="half b-accent" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between;position:relative;overflow:hidden">
         <canvas class="ascii-bg" aria-hidden="true"></canvas>
         <div class="chrome-min" style="margin-bottom:0;position:relative;z-index:1">
-          <div class="l">15 / 15</div>
+          <div class="l">20 / 20</div>
           <div class="r">CLOSING</div>
         </div>
         <div data-anim="manifesto" style="display:flex;flex-direction:column;gap:2vh;position:relative;z-index:1">
@@ -513,7 +701,7 @@
         </div>
         <div data-anim="signature" style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid rgba(var(--accent-on-rgb),.22);padding-top:2vh;position:relative;z-index:1">
           <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.62)">harness.loongzero.com</div>
-          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.62)">26.05.01</div>
+          <div class="t-meta" style="color:rgba(var(--accent-on-rgb),.62)">26.12.01</div>
         </div>
       </div>
       <div class="half" style="padding:5.6vh 3.6vw 4.4vh;justify-content:space-between">
@@ -533,18 +721,17 @@
             <div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--text-primary)">02</div>
             <div>
               <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(min(18px,2.5vh),min(1.8vw,3.2vh));line-height:1.2;letter-spacing:-.015em;color:var(--text-primary);margin-bottom:1vh">改配置找 Patch</h3>
-              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(min(16px,2.222vh),.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">`cordis.patch.yml` 是你的覆盖层，按 id 整块替换。</p>
+              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(min(16px,2.222vh),.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">`cordis.patch.yml` 按 id 整块替换，不是字段合并。</p>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:auto 1fr;gap:min(2vw,3.556vh) 2vw;align-items:start;padding:2.6vh 0;border-top:1px solid var(--border-subtle);border-bottom:2px solid var(--accent)">
             <div style="font-family:var(--sans);font-weight:200;font-size:min(4.4vw,7.8vh);line-height:.9;color:var(--accent-ink)">03</div>
             <div>
               <h3 style="font-family:var(--sans),var(--sans-zh);font-weight:400;font-size:max(min(18px,2.5vh),min(1.8vw,3.2vh));line-height:1.2;letter-spacing:-.015em;color:var(--accent-ink);margin-bottom:1vh">先写 AGENTS.md</h3>
-              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(min(16px,2.222vh),.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">零基础最快进步路径：配模型 → 选工作区 → 写项目指令。</p>
+              <p style="font-family:var(--sans),var(--sans-zh);font-size:max(min(16px,2.222vh),.94vw);line-height:1.6;color:var(--text-secondary);font-weight:400">配模型 → 选工作区 → 写项目指令；深挖进 docs/。</p>
             </div>
           </div>
         </div>
-        <div data-anim="foot" class="t-meta" style="color:var(--text-helper);text-align:right">→ 完 · 详见 Harness学习文档.md</div>
       </div>
     </div>
   </div>

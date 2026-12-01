@@ -31,7 +31,8 @@ harness.loongzero.com/
 │  ├─ slides-body.html         # 幻灯片片段源（便于改文案）
 │  ├─ motion.min.js            # 动效离线兜底
 │  ├─ images/                  # 配图（命名 {页号}-{语义}.ext）
-│  └─ 大纲-v1.md
+│  ├─ 大纲-v2.md               # 现行大纲
+│  └─ 大纲-v1.md               # 旧大纲
 └─ （后续）site/ 或 app/        # 静态首页
 ```
 
