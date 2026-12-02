@@ -11,12 +11,16 @@
 | 你想… | 先看 |
 |---|---|
 | 10 分钟建立心智模型 | §1–§4 + `ppt\index.html` |
+| **启动→干活→关闭怎么流** | **§3.6** |
 | **文件到底在哪** | **§4 本机文件地图（最重要）** |
 | 配模型、选工作区、跑第一句 | §5、§8 |
 | 改配置 / 装插件 | §4、§6、§12 |
+| **bundles 名单是啥** | **§3.2「dsh.profile.bundles」** |
+| **cordis.patch.yml 怎么读** | **§3.2「cordis.patch.yml」** |
 | 懂轮次、计划、目标、子 Agent | §7、§9 |
 | 接 MCP / 定时 / 代理 / SDK | §10、§11、§13 |
 | 查官方原文 | §16 阅读地图 → `docs\` |
+| **整机运转总图（环节+文件）** | **§19** |
 
 ---
 
@@ -55,8 +59,10 @@
 |---|---|---|
 | `dsh` | 启动器：选哪个 Profile 启动 | `G:\nodejs\dsh.ps1`（全局 CLI）；包本体 `G:\nodejs\node_modules\@deepseek-ai\dsh\` |
 | Profile（配置档） | 一套组装 | `C:\Users\admin\.dsh\profiles\<名>\`（现有：`desktop` / `web` / `headless`） |
-| Bundle（组合包） | 一包预设插件补丁 | 看各 Profile 的 `package.json` → `dsh.profile.bundles` |
-| Patch（补丁） | 按 `id` **整块替换** config | 桌面：`C:\Users\admin\.dsh\profiles\desktop\cordis.patch.yml` |
+| Bundle（组合包） | 一箱预设插件补丁（开机配方里的一箱） | 见 §3.2「dsh.profile.bundles」 |
+| `dsh.profile.bundles` | Profile「开机要贴哪些箱子」的有序名单 | `profiles\<名>\package.json` → `dsh.profile.bundles` |
+| Patch（补丁） | 个人贴纸：按 `id` **整块替换** config | 见 §3.2「cordis.patch.yml」 |
+| `cordis.patch.yml` | bundles 贴完后再盖的个人覆盖 | `profiles\<名>\cordis.patch.yml` |
 | Plugin（插件） | 最小功能单元 | CLI 插件 README：`G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\<插件>\` |
 | Workspace（工作区） | Agent 干活的项目目录 | 列表：`C:\Users\admin\.dsh\storages\workspace.json` |
 | Session（会话） | 仅追加事件日志 | `C:\Users\admin\.dsh\sessions\<工作区编码>\` |
@@ -98,6 +104,124 @@
 同一套 Harness 底座，插不同 Profile → 界面和能力不同。改行为找当前 Profile 的 patch，不是改「内核」。
 
 口诀回顾：**改配置找 Patch；干活在 Workspace；记忆落在 Session。**
+
+#### `dsh.profile.bundles` 是什么（通俗）
+
+**= 这张启动卡开机时要依次装上的功能包名单。**
+
+写在该 Profile 的 `package.json` 里（本机桌面：`C:\Users\admin\.dsh\profiles\desktop\package.json`），字段路径是 `dsh.profile.bundles`：
+
+```json
+{
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dshmarket",
+        "dsh-better-sidebar",
+        "dsh-context",
+        "billion-context",
+        "dsh-ops",
+        "dsh-cost-meter"
+      ]
+    }
+  }
+}
+```
+
+| 说法 | 意思 |
+|---|---|
+| **一个 Bundle** | 一箱已经配好的插件补丁（不是单个小插件，而是一整包） |
+| **`dsh.profile.bundles` 列表** | 开机配方：按从上到下顺序往空配置树上贴 |
+| **典型顺序** | 先 `dsh-base`（模型/工具/会话等内脏）→ 再 `dsh-web-app`（网页界面）→ 后面才是市场、侧栏等第三方 |
+| **顺序为什么重要** | 后面的箱子可以改前面已经贴上的配置 |
+
+和文件里另外两块的关系：
+
+| 字段 / 文件 | 干什么 | 是不是开机贴树 |
+|---|---|---|
+| `dependencies` | npm 装了哪些包（版本锁在这） | **否**——只表示「磁盘上有这包」 |
+| **`dsh.profile.bundles`** | 启动时真正按序贴进配置树的名单 | **是** |
+| `cordis.patch.yml` | 你个人贴纸（换模型、开关插件…） | 是，但在 **bundles 全部贴完之后** 再贴 |
+
+所以：皮肤、`dsh-ego-browser` 等可以出现在 `dependencies` 里，却**不一定**出现在 `bundles` 里——没进名单就不作为组合包那一层开机贴树。
+
+类比：手机出厂预装 App 清单。`bundles` 是预装清单；`cordis.patch.yml` 是你事后改的设置。
+
+#### `cordis.patch.yml` 是什么（通俗）
+
+**= 这张启动卡的个人贴纸：bundles 出厂配方贴完之后，再用它按 `id` 整块盖掉对应插件配置。**
+
+本机桌面：`C:\Users\admin\.dsh\profiles\desktop\cordis.patch.yml`。  
+改默认模型、主题、权限、关某个插件、注册自定义模型店，都写在这。
+
+整份文件是 **YAML 数组**，每一条 `-` 开头是一张贴纸。常见字段：
+
+| 字段 | 人话 |
+|---|---|
+| `id` | 要盖住配置树里哪个零件（定位用，必须对上现有条目） |
+| `name` | 这个零件对应哪个插件包（有的条可省略） |
+| `config` | 盖上去的新设置（**整块替换**，不是和原来一点点合并） |
+| `disabled: true` | 这个零件直接关掉 |
+
+记一句：**先找 `id` 知道改的是哪块 → 再看 `config` / `disabled` 改成啥。**  
+`llm-pi-ai` 里成百个 `models` 只是模型菜单；真正默认模型看 `agent-default-model`。
+
+##### 摘取注解（对着桌面 patch 读）
+
+下面摘自本机 `profiles\desktop\cordis.patch.yml`（模型菜单已大幅省略），**每行后面的 `#` 是讲解，不是文件原文必有**：
+
+```yaml
+- id: agent-default-model                    # 要改的零件名叫这个
+  name: "@deepseek-ai/dsh-agent-default-model"  # 对应哪个插件包
+  config:                                    # 下面整块盖上去（不是合并）
+    provider: freellmapi                     # 默认用哪家模型店
+    model: deepseek-v4-flash                 # 默认用哪个模型（开聊就用它）
+
+- id: ui-theme                               # 改主题这块
+  name: "@deepseek-ai/dsh-client-ui-theme"
+  config:
+    preference: dark                         # 界面用深色
+
+- id: llm-pi-ai                              # 改「模型提供方」这块
+  name: "@deepseek-ai/dsh-llm-pi-ai"
+  config:
+    providers:
+      freellmapi:                            # 新注册一家店，店名叫 freellmapi
+        displayName: FreeLLMAPI              # 界面上显示的名字
+        api: openai-completions              # 说话协议：OpenAI 兼容
+        baseURL: http://127.0.0.1:31415/v1   # 店的地址：本机代理
+        apiKeyEnv: FREELMAPI_API_KEY         # 钥匙名；真钥匙在 .credentials.yaml
+        models:                              # 这家店的菜单（能选哪些模型）
+          - id: auto                         # 菜单项 id
+            name: Auto (router picks)        # 菜单项显示名（自动路由）
+          - id: deepseek-v4-flash
+            name: DeepSeek V4 Flash
+          # ……后面还有一大串模型，略……      # 只是菜单，不是默认全开跑
+
+- id: ui-skin-maid-atelier
+  disabled: true                             # 这块直接关掉（皮肤）
+
+- id: permission                             # 改权限预设
+  name: "@deepseek-ai/dsh-permission-presets"
+  config:
+    presets:
+      workspace-write:                       # 档位：只能写工作区
+        sandbox: workspace-write
+        approval: ask                        # 动手前先问你
+      danger-full-access:                    # 档位：全开
+        sandbox: danger-full-access
+        approval: never                      # 不问，直接干
+    defaultPreset: danger-full-access        # 默认用最松那档
+
+- id: ego-browser
+  disabled: true                             # 这块直接关掉（浏览器插件）
+```
+
+你这份桌面 patch 里还有：`ui-settings*`（设置页状态）、`ui-chat`（对话用量显示）、`dafeiyu-life`（桌宠/B 站相关）等，读法相同——看 `id`，再看 `config`。
+
+改完后：Web 常开 HMR 可热重载；桌面若未热更，重启 Profile 生效。核对最终树：`dsh --profile desktop --dump-config`（与 `--dump-default-config` 对比能看出「我改了啥」）。
 
 #### 三条 dump 命令在看什么
 
@@ -280,6 +404,146 @@ cordis.patch.yml / 全局 patch / --patch
 上游仓：`https://github.com/deepseek-ai/deepseek-harness`（本站镜像提交见 `docs\SOURCE.md`）。
 
 事件三域：**会话事件**（持久）· **Agent 事件**（进行中）· **能力事件**（`fs/*`、`tools/*` 等策略钩子）。
+
+### 3.6 从启动到关闭的完整流向
+
+> 以 **Web / 桌面** 为主线（`dsh web` 或 `DeepSeek Harness.exe` → profile `web` / `desktop`）。Headless / SDK 同属「组合 → 挂载 → 跑」骨架，只是外壳不同（无浏览器 / 答完就退 / JSON-RPC）。  
+> 准绳：`docs\architecture.zh.md`、`docs\agent-lifecycle.zh.md`、本机 `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-app-boot\README.zh.md`。
+
+#### 总览图（一张看完）
+
+```mermaid
+flowchart TB
+  A[你启动: dsh web / 桌面 exe] --> B[读环境与 DSH_HOME]
+  B --> C[选定 Profile 目录]
+  C --> D[按序叠加 bundles + patch]
+  D --> E[运行时包解析 / 版本门禁]
+  E --> F[Cordis Loader 按条目挂载插件]
+  F --> G{required 插件都起来?}
+  G -->|否| X[释放已挂载 → 启动失败退出]
+  G -->|是| H[应用就绪: Web URL / 桌面窗]
+  H --> I[选 Workspace + 开/复用 Session]
+  I --> J[按 Agent 预设挂载工具箱]
+  J --> K[你发一句 → Turn / Step 循环]
+  K --> L{还欠工作?}
+  L -->|是 工具结果/续跑| K
+  L -->|否| M[Turn 结束 · 等下一句]
+  M --> K
+  H --> N[关窗 / Ctrl+C / 进程退出]
+  N --> O[取消进行中工作]
+  O --> P[卸载插件树 · 撤销副作用]
+  P --> Q[进程结束]
+```
+
+#### A. 启动阶段：按顺序加载了什么
+
+| 顺序 | 做什么 | 通俗理解 | 你机器上常见位置 |
+|---:|---|---|---|
+| 1 | 启动器进进程 | 开「主机电源」 | CLI：`G:\nodejs\dsh.ps1` → `@deepseek-ai\dsh`；桌面：`G:\harness\DeepSeek Harness.exe`（内置 runtime） |
+| 2 | 定数据根 `$DSH_HOME` | 所有配置/会话住哪 | 默认 `C:\Users\admin\.dsh` |
+| 3 | 读环境层 | 代理、开关等 | 进程环境 + `$DSH_HOME\.env`（调用目录 `.env` 有限制，代理名只认 home） |
+| 4 | 选 Profile | 插哪张启动卡 | `C:\Users\admin\.dsh\profiles\web\` 或 `desktop\` |
+| 5 | 读 `package.json` → `dsh.profile.bundles` | 预装扩展包名单（有序） | 同目录 `package.json` |
+| 6 | 空树开始叠加 | 配方一层层贴上 | ① 各 bundle 的 patch ② `profiles\<名>\cordis.patch.yml` ③ `$DSH_HOME\cordis.patch.yml` ④ CLI `--patch` |
+| 7 | 兼容性 / 版本门禁 | 插件声明的 `engines.dsh` 等是否匹配；不通过则拒载或跳过 bundle | 豁免可在 profile `compatibility.json` |
+| 8 | 安装 runtime resolution | 告诉 Node 从哪解析这些包 | 启动器内部；桌面用内置 runtime，不依赖你的 nvm |
+| 9 | Loader **按条目**导入并激活插件 | 真正「装上零件」；每条有 `id` / `name` / `config` | 合成结果可用 `dsh --profile web --dump-config` 预览（不启动） |
+| 10 | 结算 + required 审计 | 可选插件挂了警告可继续；**必需**挂失败 → 整树释放、启动失败 | Web 相关必需含 `agent-loop`、`webserver`、`web-runtime`、`connection` 等（见 app-boot） |
+| 11 | 报告就绪 | Web 打印带 token 的 URL；桌面窗加载前端并连上 Host | 浏览器 / Electron 窗 |
+
+**Web 上常见「先底座、后外壳」**（名称随你 bundles 变化）：
+
+```
+dsh-base          → 模型 / 会话 / 工具注册表 / 沙箱审批 / 凭据 / 设置 / 遥测 …
+     ↓
+dsh-web-app       → HTTP + 浏览器 UI + 四个 Agent 预设（标准/PTC/极简/创造）…
+     ↓
+你装的第三方      → 市场、侧栏、桌宠等（若在 package.json bundles 里）
+     ↓
+你的 patch         → 换默认模型、插 MCP、自定义 preset…
+```
+
+桌面：Electron 壳先起 → 私有 Desktop Host 调同一套 profile runner → 窗里加载打包 Web → 启动注入就绪后激活 Client 插件；**产品数据**（会话/工作区/凭据）与 CLI 共享，**包与锁文件**与 CLI 相互独立。
+
+#### B. 就绪之后：一次「干活」怎么流
+
+```mermaid
+sequenceDiagram
+  participant 你
+  participant UI as Web/桌面 UI
+  participant Sess as Session 日志
+  participant Loop as AgentLoop
+  participant LLM as 模型适配器
+  participant Tools as 工具流水线
+
+  你->>UI: 选择/添加 Workspace
+  Note over UI: 未选工作区时输入框不可用
+  你->>UI: 选 Agent 模式（如标准）
+  UI->>Loop: 按 preset 挂载该会话工具箱
+  你->>UI: 发送一句话
+  UI->>Sess: 入队（持久事实进会话日志）
+  UI->>Loop: 唤醒驱动器
+  Loop->>Sess: turn/start
+  Loop->>Tools: 本步可见工具快照 ToolStep
+  Loop->>LLM: 组装系统提示 + 工具 schema → 流式请求
+  LLM-->>UI: 助手流式输出
+  alt 模型要调工具
+    Loop->>Sess: tool/call
+    Loop->>Tools: 审批/沙箱 → 执行
+    Tools->>Sess: tool/result
+    Loop->>LLM: 带工具结果再请求（同 Turn 下一 Step）
+  end
+  Loop->>Sess: turn/end（不再欠工作）
+  Note over Sess: 落盘 sessions\<工作区编码>\session.v*.jsonl.zstd
+```
+
+要点（对应 §7）：
+
+1. **Workspace** = Agent 默认干活的项目目录（列表在 `storages\workspace.json`）。
+2. **Session** = 仅追加事件日志；模型能看见的内容都必须能从日志重建。
+3. **Agent 预设** = 本会话工具箱（标准/PTC/极简/创造）；与 Profile 正交。
+4. **Turn（轮次）** = 领到输入后，做到「不再欠工作」。
+5. **Step（步骤）** = 一次模型请求 + 其间的工具调用。
+6. 工具默认受 **沙箱 + 访问模式（权限预设）** 约束；要审批时 UI 先问你。
+
+#### C. 运行中还可发生的事（不是关进程）
+
+| 现象 | 流向 |
+|---|---|
+| 改 `cordis.patch.yml` 且 HMR 开启（web 常见） | 监视 → 重新组合 → 卸旧条目 / 起新条目 → `app-boot/config-reload`；**不必**整进程重启 |
+| HMR 关或不存在 | 改配置后需重启进程才完整生效 |
+| 创造模式装插件 / MCP | 写组合包 → plugin manager 装进 **当前 Profile** → 常经 HMR 或重启进入树；之后标准会话也能用已挂上的 MCP 工具 |
+| `/plan`、Goal、子 Agent | 仍在同一 AgentLoop / Session 框架里，只是多策略或多种子树 |
+
+#### D. 关闭阶段：怎么卸干净
+
+```mermaid
+flowchart LR
+  A[关窗 / Ctrl+C / 杀进程 / required 启动失败] --> B[取消进行中的 Turn/工具]
+  B --> C[等待当前工作收尾或超时]
+  C --> D[Loader 按依赖卸载插件]
+  D --> E[各插件撤销副作用<br/>定时器/端口/监听/子进程…]
+  E --> F[Session 已落盘的保留<br/>未提交的流式碎片可能丢失]
+  F --> G[进程退出]
+```
+
+| 顺序 | 做什么 | 说明 |
+|---:|---|---|
+| 1 | 收到退出或致命错误 | 桌面关窗、CLI 中断、`installFailLoud` 捕获未处理异常等 |
+| 2 | 取消进行中工作 | AgentLoop：取消并等待当前工作，再释放（队列清理失败也不跳过释放） |
+| 3 | 卸载插件树 | Cordis：**卸载即撤销**注册与副作用，没有「打了补丁的特权内核」残留逻辑 |
+| 4 | 磁盘上留下什么 | 会话日志、凭据、workspace 列表、patch **仍在** `$DSH_HOME`；下次启动再组合挂载 |
+| 5 | 进程结束 | 端口释放；桌面壳与 Host 一并退出 |
+
+#### E. 用一条故事串起来
+
+1. 你双击桌面或敲 `dsh web` → 启动器读 `C:\Users\admin\.dsh`，打开 `profiles\desktop` 或 `web`。  
+2. 按 bundles（`dsh-base` → `dsh-web-app` → …）+ 你的 patch 拼出插件清单，Loader 逐个挂上。  
+3. 界面就绪 → 你选工作区 → 选「标准」→ 发「给登录页加校验」。  
+4. 开 Turn：模型读 Session 历史 + 工具表 → 可能 `read`/`edit`/shell → 结果写回 Session → 再问模型 → Turn 结束。  
+5. 你关程序 → 取消未完工具 → 插件树拆掉 → 会话文件还在，明天还能打开同一 Session。
+
+官方细图：`h:\loongzero.com\harness.loongzero.com\docs\agent-lifecycle.zh.md`（Turn/Step 时序）、`docs\architecture.zh.md` §轮次流程、`docs\tool-execution-pipeline.zh.md`（工具流水线）。
 
 ---
 
@@ -831,4 +1095,176 @@ C:\Users\admin\.dsh\.credentials.yaml
 
 CLI 旁路：G:\nodejs\dsh.ps1 → G:\nodejs\node_modules\@deepseek-ai\dsh\
 学习站：  h:\loongzero.com\harness.loongzero.com\
+```
+
+---
+
+## 19. 整机运转总览（环节 · 文件 · 总图）
+
+> 把 §1–§4、§3.6、§7–§8 收成一张心智图。细时序仍看 `docs\agent-lifecycle.zh.md`、`docs\tool-execution-pipeline.zh.md`、本文 §3.6。
+
+### 19.1 一句话
+
+**Harness = 启动器拼插件树 → AgentLoop 跑 Turn/Step → Session 落盘。** 没有特权内核，全是 Cordis 插件。
+
+| 层 | 是什么 | 你怎么碰 |
+|---|---|---|
+| **外壳** | desktop / web / headless / sdk / acp | 换 Profile |
+| **底座** | `dsh-base`：模型、工具、会话、沙箱、凭据 | 几乎不动包，只改 patch |
+| **干活** | Workspace + Session + AgentLoop | 选目录、发话、看轨迹 |
+
+口诀：**改配置找 Patch；干活在 Workspace；记忆落在 Session。**
+
+### 19.2 三个「家」+ 关键文件
+
+```
+APP   G:\harness\DeepSeek Harness.exe          桌面壳 + 内置 runtime
+CLI   G:\nodejs\node_modules\@deepseek-ai\dsh\  dsh 启动器与官方插件
+DATA  C:\Users\admin\.dsh\                     ★ 你真正改的地方
+DOC   h:\loongzero.com\harness.loongzero.com\docs\  官方镜像
+```
+
+| 环节 | 关键文件 |
+|---|---|
+| 选配方 | `~\.dsh\profiles\<名>\package.json` → `dsh.profile.bundles`（通俗解释见 §3.2） |
+| 你的覆盖 | `~\.dsh\profiles\<名>\cordis.patch.yml`（按 `id` 整块替换；通俗讲解见 §3.2） |
+| 全局覆盖 | `~\.dsh\cordis.patch.yml`（若有） |
+| 工作区列表 | `~\.dsh\storages\workspace.json` |
+| 会话日志 | `~\.dsh\sessions\<路径编码>\session.v*.jsonl.zstd` |
+| API Key | `~\.dsh\.credentials.yaml` |
+| 项目指令 | 工作区 `AGENTS.md` / `.dsh\skills\` |
+| 预览生效树 | `dsh --profile web --dump-config`（不启动） |
+
+Profile 叠加顺序：
+
+```
+空树 → bundles（有序）→ 本 Profile patch → 全局 patch → --patch
+```
+
+### 19.3 运转四段
+
+#### A. 启动（拼树）
+
+1. `dsh` / 桌面 exe 进进程  
+2. 定 `$DSH_HOME`（本机 `C:\Users\admin\.dsh`）  
+3. 读 `.env` / 代理  
+4. 打开 Profile 目录  
+5. 叠 bundles + patch  
+6. Cordis Loader 按条目挂插件（`id` / `name` / `config`）  
+7. required 审计（缺 `agent-loop` / `webserver` 等 → 整树释放、启动失败）  
+8. 就绪：Web 打 URL / 桌面开窗  
+
+Web 常见叠层：`dsh-base` → `dsh-web-app` → 第三方 → 你的 patch。
+
+#### B. 就绪（选干活场）
+
+选 **Workspace** → 选 **Agent 预设**（标准/PTC/极简/创造，决定本会话工具箱）→ 开/复用 **Session**。
+
+#### C. 干活（Turn / Step）
+
+| 概念 | 含义 |
+|---|---|
+| **Turn** | 领到一句输入后，做到「不再欠工作」 |
+| **Step** | 一次模型请求 + 其间的工具调用 |
+
+核心包：
+
+| 包 | 职责 |
+|---|---|
+| `dsh-session` | 仅追加事件日志 |
+| `dsh-system-prompt` | 提示词 + 工具 schema |
+| `dsh-tools` | 注册表 + 执行流水线（审批/沙箱） |
+| `dsh-agent` / `dsh-agent-loop` | Agent 接口 + 默认驱动器 |
+| `dsh-llm` | 模型流式适配 |
+
+一轮：入队 Session → `turn/start` → 组装提示 → LLM 流式 → 若调工具：`tool/call` → pre/审批/沙箱/execute/post → `tool/result` → 再 Step → `turn/end`。
+
+**模型可见即已记录**：历史全从 Session 重建。
+
+#### D. 关闭
+
+取消进行中 Turn/工具 → 按依赖卸载插件（副作用撤销）→ 进程退出。  
+磁盘留下：会话、凭据、workspace 列表、patch；下次启动再挂树。
+
+### 19.4 一轮里文件怎么动
+
+```
+你发话
+  → UI
+  → Session 追加 user/message          ~/.dsh/sessions/...
+  → AgentLoop
+  → 读 AGENTS.md / Skill               工作区 / ~/.agents/skills
+  → LLM（凭据）                        ~/.dsh/.credentials.yaml
+  → 工具改项目文件                     Workspace 目录（沙箱内）
+  → Session 追加 tool/* + assistant/*
+  → turn/end
+```
+
+### 19.5 完整流程图
+
+```mermaid
+flowchart TB
+  subgraph BOOT["① 启动 · 拼插件树"]
+    A1[dsh / DeepSeek Harness.exe] --> A2["$DSH_HOME = ~/.dsh"]
+    A2 --> A3[选 Profile: desktop/web/…]
+    A3 --> A4["读 package.json bundles"]
+    A4 --> A5["叠: bundles → cordis.patch.yml → 全局 → --patch"]
+    A5 --> A6[版本门禁 + 包解析]
+    A6 --> A7[Cordis Loader 挂载条目]
+    A7 --> A8{required 全起?}
+    A8 -->|否| AX[释放树 · 启动失败]
+    A8 -->|是| A9[就绪: Web URL / 桌面窗]
+  end
+
+  subgraph READY["② 就绪 · 选场"]
+    A9 --> B1[选 Workspace<br/>storages/workspace.json]
+    B1 --> B2[选 Agent 预设 · 挂工具箱]
+    B2 --> B3[开/复用 Session<br/>sessions/编码/]
+  end
+
+  subgraph WORK["③ 干活 · Turn/Step"]
+    B3 --> C1[你发一句]
+    C1 --> C2[Session 入队持久事实]
+    C2 --> C3[AgentLoop turn/start]
+    C3 --> C4[system-prompt + ToolStep]
+    C4 --> C5[LLM 流式]
+    C5 --> C6{要调工具?}
+    C6 -->|是| C7["tools: pre → 审批/沙箱 → execute → post"]
+    C7 --> C8[Session tool/result]
+    C8 --> C5
+    C6 -->|否| C9{还欠工作?}
+    C9 -->|是| C4
+    C9 -->|否| C10[turn/end]
+    C10 --> C11[等下一句]
+    C11 --> C1
+  end
+
+  subgraph SIDE["旁路 · 不停进程"]
+    S1[改 patch + HMR] --> S2[重组合 · 热替换条目]
+    S3["/plan · Goal · 子Agent · MCP"] --> C3
+    S4[项目 AGENTS.md / skills] --> C4
+  end
+
+  subgraph SHUT["④ 关闭"]
+    A9 --> D1[关窗 / Ctrl+C]
+    C3 -.-> D1
+    D1 --> D2[取消 Turn/工具]
+    D2 --> D3[卸载插件 · 撤销副作用]
+    D3 --> D4[进程退出]
+    D4 --> D5["磁盘保留: sessions / credentials / patch / workspace"]
+  end
+
+  subgraph FILES["关键文件落点"]
+    F1["profiles/*/package.json + cordis.patch.yml"]
+    F2[".credentials.yaml"]
+    F3["storages/workspace.json"]
+    F4["sessions/*/session.v*.jsonl.zstd"]
+    F5["工作区 AGENTS.md · .dsh/skills"]
+  end
+
+  A4 -.-> F1
+  C5 -.-> F2
+  B1 -.-> F3
+  C2 -.-> F4
+  C4 -.-> F5
 ```
