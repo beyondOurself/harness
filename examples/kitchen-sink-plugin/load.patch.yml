@@ -1,0 +1,13 @@
+﻿# 已正式安装：dsh plugin --profile web add .
+# 日常启动不必再 --patch：
+#   dsh web --port 3090
+#
+# 仅当要临时覆盖、不走 bundles 时才用本文件（开发期旧路径）：
+#   dsh web --patch "C:/Users/admin/.dsh/profiles/web/scratch-kitchen-sink/load.patch.yml" --port 3090
+- insert:
+    - id: demo-kitchen
+      name: 'C:/Users/admin/.dsh/profiles/web/scratch-kitchen-sink/demo-plugin.ts'
+      config:
+        greeting: '你好'
+        enableTool: true
+        tickMs: 0

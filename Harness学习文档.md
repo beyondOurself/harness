@@ -21,6 +21,10 @@
 | 接 MCP / 定时 / 代理 / SDK | §10、§11、§13 |
 | 查官方原文 | §16 阅读地图 → `docs\` |
 | **整机运转总图（环节+文件）** | **§19** |
+| **插件是什么 / 开发 / greet 逐步运转** | **§20** |
+| **创建插件 · ctx 能力 · 生命周期 · 全能力 Demo** | **§21** |
+| **插件开发+测试标准流程（本机实测）** | **§22** |
+| **打成正式插件 / Bundle 安装（本机实测）** | **§23** |
 
 ---
 
@@ -1007,12 +1011,12 @@ dsh --profile sdk
 
 ---
 
-## 14. 插件开发入口（本站不展开）
+## 14. 插件开发入口
 
-官方路径：
+通俗总览与「greet 逐步运转」见 **§20**；创建 / `ctx` / Demo 见 **§21**；开发+测试见 **§22**；**打成正式 Bundle 安装**见 **§23**。官方细文：
 
-- 基础：`docs/user/develop/basic/`（config / tool / publish）
-- 框架：`docs/user/develop/framework/`（service / events）
+- 基础：`docs/user/develop/basic/`（第一个插件 / config / tool / publish）
+- 框架：`docs/user/develop/framework/`（service / events / 生命周期）
 - 实践：`docs/user/develop/practice/`
 - Cordis 入门：`docs/cordis-tutorial/`、`docs/cordis-primer.zh.md`
 - Cookbook：`docs/cookbook/`（加包、加工具、加 LLM 适配器、设置卡）
@@ -1267,4 +1271,710 @@ flowchart TB
   B1 -.-> F3
   C2 -.-> F4
   C4 -.-> F5
+```
+
+---
+
+## 20. 插件 · 开发 · 运转（通俗）
+
+> 细文仍以 `docs/user/develop/`、`docs/user/develop/framework/` 为准。本节用人话串：插件是什么、怎么开发安装、以及「注册了 greet」从开机到调用每一步在干嘛。
+
+### 20.1 一句话
+
+**插件 = 一个导出 `apply(ctx)` 的模块；启动时挂上，卸载时自动拆干净。**  
+Bundle / Profile / patch 只是「怎么把一堆插件装进机器」的包装。
+
+### 20.2 三层别搞混
+
+| 概念 | 人话 | 例子 |
+|---|---|---|
+| **Plugin（插件）** | 最小零件：加载时跑 `apply`，往共享 `ctx` 上注册能力 | 注册一个 `greet` 工具 |
+| **Bundle（组合包）** | 一箱：npm 包 + 一份 patch，告诉 Profile「插入/覆盖哪些插件行」 | `dsh-base`、`dshmarket` |
+| **Profile + patch** | 开机卡：有序贴哪些箱子 + 你的个人贴纸 | `desktop/package.json` + `cordis.patch.yml` |
+
+```
+Profile.bundles（有序箱子）
+   → 每个 Bundle 的 cordis.patch.yml（插入一堆插件行）
+   → 你的 cordis.patch.yml（按 id 整块改/关）
+   → Cordis Loader 对每一行：import 模块 → apply(ctx, config)
+```
+
+### 20.3 插件长什么样（开发核心）
+
+最小形态：
+
+```ts
+export const name = 'hello-plugin'
+export const inject = ['tools']   // 可选：等这些服务就绪再加载
+
+export function apply(ctx, config) {
+  // 在这里注册：工具 / 事件 / LLM 适配器 / 子插件…
+}
+```
+
+| 你写什么 | 干什么 |
+|---|---|
+| `apply(ctx)` | 挂载时执行；通过 `ctx` 注册能力 |
+| `inject: ['tools']` | 等 `ctx.tools` 就绪再 `apply` |
+| `Config` + Schema | 接受 patch / `cordis.yml` 里的 `config` |
+| `ctx.tools.register(...)` | 给模型一个可调工具 |
+| `ctx.on(...)` / `ctx.effect(...)` | 听事件 / 自定义资源；**卸载自动清理** |
+
+三种写法：函数 / 对象 / 类（要对外提供 Service 时用类）。日常工具插件用函数就够。  
+官方最小教程：`docs/user/develop/basic/index.zh.md`；加工具：`docs/user/develop/basic/tool.zh.md`。
+
+### 20.4 插件生命周期
+
+每个插件一个 **Fiber**：
+
+```
+PENDING → LOADING → ACTIVE
+                 ↘ FAILED
+ACTIVE → UNLOADING → DISPOSED
+```
+
+| 状态 | 人话 |
+|---|---|
+| PENDING | 名单上有了，但 `inject` 的依赖还没好 |
+| LOADING | 正在跑 `apply` |
+| ACTIVE | 活着，工具/监听已挂上 |
+| FAILED | `apply` 抛错 |
+| UNLOADING → DISPOSED | 卸载：自动撤销注册；`effect` 返回的清理函数会跑 |
+
+依赖服务被换掉时：会先卸再装。HMR / 改 patch 某条 `config`：旧实例卸干净 → 新实例再 `apply`。  
+细文：`docs/user/develop/framework/index.zh.md`。
+
+### 20.5 开发 → 安装 → 开机（三条路）
+
+| 阶段 | 做法 | 适合 |
+|---|---|---|
+| **本地试跑** | 写 `.ts`，`--patch` 里 `insert` 绝对路径 | 教程/调试 |
+| **打成 Bundle** | `package.json` 声明 `dsh.bundle.patch` + 自己的 `cordis.patch.yml` | 分发/安装 |
+| **装进 Profile** | `dsh plugin --profile xxx add ./包` → 进 `dependencies` + **追加到 `bundles`** | 长期用 |
+
+本地试跑 patch 形状：
+
+```yaml
+- insert:
+    - id: hello
+      name: '/绝对路径/.../my-plugin.ts'
+      config:
+        greeting: 'Hi'
+```
+
+Bundle 形状：`name` 改成包名（如 `dsh-hello-plugin`），由 Node 从 Profile 的 `node_modules` 解析。  
+打包安装：`docs/user/develop/basic/publish.zh.md`。
+
+### 20.6 和 Skill 的区别（别混）
+
+| | **Plugin** | **Skill** |
+|---|---|---|
+| 是什么 | 可执行代码，进 Cordis 树 | 给模型看的说明书（`SKILL.md`） |
+| 何时生效 | 启动/`apply` | Agent 读到/选用时 |
+| 卸载 | Fiber 撤销副作用 | 删文件即可 |
+
+### 20.7 以「注册了 greet 的插件」为例：逐步在干嘛
+
+#### 总览图
+
+```mermaid
+flowchart TB
+  subgraph BOOT["开机"]
+    B1[Loader 读到插件行] --> B2{inject 就绪?}
+    B2 -->|否| B1
+    B2 -->|是| B3["apply → ctx.tools.register(greet)"]
+    B3 --> B4[ACTIVE · 进入工具注册表]
+  end
+
+  subgraph TURN["你发一句"]
+    T1[AgentLoop] --> T2[快照本步可见工具 ToolStep]
+    T2 --> T3[LLM 看到 greet schema]
+    T3 --> T4{模型调 greet?}
+    T4 -->|是| T5["tools 流水线: pre → 审批/沙箱 → execute → post"]
+    T5 --> T6["跑你写的 execute()"]
+    T6 --> T7[Session 记 tool/result]
+    T7 --> T8[再问模型]
+  end
+
+  subgraph OFF["卸载 / 关进程 / HMR"]
+    O1[UNLOADING] --> O2[撤销 register / on / effect]
+    O2 --> O3[DISPOSED]
+  end
+
+  B4 --> T1
+  B4 --> O1
+```
+
+#### A. 开机：把 greet 挂上去
+
+| 步骤 | 在干嘛（人话） |
+|---|---|
+| **Loader 读到插件行** | 开机配方里有一条「要装 greet 插件」；系统开始找这个模块 |
+| **inject 就绪？** | 插件说了要等 `tools`（工具柜）。柜还没装好 → 先等；好了 → 继续 |
+| **apply → register(greet)** | 插件的开机函数跑起来，往工具柜里塞进一个叫 `greet` 的工具（名字、说明、怎么执行） |
+| **ACTIVE · 进入工具注册表** | 插件活着了；以后模型要调工具时，柜里能翻到 `greet` |
+
+这时候：**还没人说话**，只是机器装好了零件。
+
+#### B. 你发一句：模型可能调用 greet
+
+| 步骤 | 在干嘛（人话） |
+|---|---|
+| **AgentLoop** | 「干活总管」被叫醒：你发了话，开始这一轮 Turn |
+| **快照本步可见工具 ToolStep** | 总管拍一张「这一步允许用哪些工具」的清单（跟当前 Agent 模式有关）。`greet` 在清单里，模型才看得见 |
+| **LLM 看到 greet schema** | 模型收到：有个工具叫 greet、要参数 name、能干什么——相当于给它一张「功能说明书」 |
+| **模型调 greet？** | 模型决定：要不要用这个工具。不用 → 直接回话；用 → 说「请执行 greet，name=Ada」 |
+| **tools 流水线 pre → 审批/沙箱 → execute → post** | 工具进安检通道：前置检查 → 要不要问你同意 → 沙箱限制 → **真正执行** → 事后处理 |
+| **跑你写的 execute()** | 真正干活：跑插件里那句 `return Hello, Ada!` |
+| **Session 记 tool/result** | 把「调了 greet、结果是 Hello, Ada!」写进会话日志（以后模型还能看见这段历史） |
+| **再问模型** | 把工具结果塞回去，让模型根据结果继续说下一句（同一次 Turn 里的下一步） |
+
+#### C. 关掉 / 热更新：拆掉 greet
+
+| 步骤 | 在干嘛（人话） |
+|---|---|
+| **UNLOADING** | 关程序、改配置热重载、或依赖没了 → 开始拆这个插件 |
+| **撤销 register / on / effect** | 从工具柜拿走 greet；卸掉事件监听和定时器——**不用你手写清理** |
+| **DISPOSED** | 拆完了；内存里这个插件实例没了。下次开机再走第一段 |
+
+#### D. 串成一句故事
+
+1. 开机：装插件 → 工具柜多了 `greet`  
+2. 你说「用 greet 跟 Ada 问好」→ 总管开工 → 模型看到说明书 → 决定调用  
+3. 安检通过 → 跑 `execute` → 得到 `Hello, Ada!` → 记进会话 → 模型据此回话  
+4. 关机/热更：从柜里拿走 `greet`，拆干净  
+
+**插件自己不跑对话循环**；它只负责「开机时把工具放进柜」。循环和安检是 AgentLoop + tools 流水线干的。
+
+### 20.8 本机对照
+
+| 想看 | 去哪 |
+|---|---|
+| 已装哪些箱子 | `~\.dsh\profiles\desktop\package.json` → `dsh.profile.bundles` |
+| 改/关某个插件 | 同目录 `cordis.patch.yml`（`id` + `config` / `disabled`） |
+| 最终挂了哪些行 | `dsh --profile desktop --dump-config` |
+| 官方插件源码/说明 | `G:\nodejs\node_modules\@deepseek-ai\dsh\node_modules\@deepseek-ai\dsh-*\` |
+| 官方开发细文 | §14 所列路径；工具流水线 `docs/tool-execution-pipeline.zh.md` |
+
+---
+
+## 21. 创建插件 · 上下文能力 · 生命周期 · Demo
+
+> 官方准绳：`docs/user/develop/basic/`、`docs/user/develop/framework/`。  
+> 文档副本：`examples/kitchen-sink-plugin/`。  
+> **本机可跑副本（测插件请改这里）**：`C:\Users\admin\.dsh\profiles\web\scratch-kitchen-sink\`。  
+> **完整开发+测试步骤 → §22**。
+
+### 21.1 创建插件（最短路径）
+
+1. 写一个模块，导出 `name` + `apply(ctx, config?)`  
+2. 需要工具柜就写 `inject = ['tools']`  
+3. 需要用户可调参数就导出 `Config`（Schemastery schema）  
+4. 文件放在 **web Profile 目录树内**，再用 `--patch` insert（详见 §22）
+
+```ts
+export const name = 'hello'
+export const inject = ['tools']
+export function apply(ctx) {
+  // 在这里往 ctx 上挂能力
+}
+```
+
+### 21.2 `ctx` 是什么（上下文）
+
+**`ctx` = 这台机器上所有插件共享的「插座板」。**  
+你在 `apply` 里插上的东西，别的插件也能用（若对方 `inject` 了对应服务）。
+
+| 你在 `ctx` 上做什么 | 人话 |
+|---|---|
+| `ctx.tools.register(...)` | 往工具柜放一个模型可调工具 |
+| `ctx.llm.registerAdapter(...)` | 注册一家模型店（重能力，见 cookbook） |
+| `ctx.agents` | 看/驱动某个会话上的 Agent |
+| `ctx.on(事件, 处理函数)` | 订阅扩展点；卸载自动摘掉 |
+| `ctx.emit / bail / serial / waterfall` | 广播 / 短路表决 / 顺序执行 / 流水线包装 |
+| `ctx.effect(() => 清理函数)` | 登记自定义资源（定时器、连接）；卸载时清理 |
+| `ctx.plugin(子插件)` | 再挂一个子 Fiber（父卸子也卸） |
+| `ctx.get('某服务')` | 可选取用；没有就 `undefined` |
+| `new Service(ctx, '名字')` | 把自己挂成服务，供别人 `inject` |
+
+事件四种模式（人话）：
+
+| 模式 | 干什么 |
+|---|---|
+| **emit** | 广播：大家都听到，返回值不管 |
+| **bail** | 表决：第一个给出有效返回值的赢 |
+| **serial** | 排队：一个个等完，可提前停 |
+| **waterfall** | 流水线：必须 `next()`，可包装下游结果；不调用 `next` = 故意拦截 |
+
+Harness 常用扩展点举例：`tools/pre-execute`（允许/拒绝/询问）、`tools/execute`（超时重试）、`tools/post-execute`（改结果）、`tools/result`（只旁观）、`session/event`（持久会话事实）、`agent/*`（进行中的轮次）。
+
+### 21.3 生命周期（再压缩）
+
+```
+PENDING → LOADING → ACTIVE
+                 ↘ FAILED
+ACTIVE → UNLOADING → DISPOSED
+```
+
+| 阶段 | 在干嘛 |
+|---|---|
+| PENDING | 名单有了，等 `inject` |
+| LOADING | 跑 `apply` |
+| ACTIVE | 工具/监听/服务都活着 |
+| FAILED | `apply` 抛错 |
+| UNLOADING → DISPOSED | 自动撤销 `on` / `register` / `effect`；子插件一起拆 |
+
+HMR / 改 patch config：旧实例卸干净 → 新代码再 `apply`。  
+细文：`docs/user/develop/framework/index.zh.md`。
+
+### 21.4 能力分层（进阶一眼）
+
+通用可替换能力常拆三包：**定义（接口）· 提供方（实现）· 消费者（常是工具）**。  
+换提供方不必改工具。见 `docs/user/develop/practice/index.zh.md`。
+
+### 21.5 Demo 覆盖了什么 / 没盖什么
+
+**已覆盖（厨房水槽）：** Config、inject、apply、提供 Service、可选 `ctx.get`、effect、子插件、emit/bail/waterfall、旁观 `tools/result`、拦截 `tools/pre-execute`、注册 `demo_greet` 工具。
+
+**刻意不塞进单文件（另有专文）：** 完整 LLM 适配器、`ctx.jobs` 后台任务、Web 设置卡 / Conversation 渲染、三包 seam 生产拆分。见 `docs/cookbook/`、`docs/user/develop/practice/`。
+
+### 21.6 厨房水槽 Demo（逐段人话）
+
+- 文档副本：`h:\loongzero.com\harness.loongzero.com\examples\kitchen-sink-plugin\demo-plugin.ts`  
+- **运行副本**：`C:\Users\admin\.dsh\profiles\web\scratch-kitchen-sink\demo-plugin.ts`  
+- 加载与验收步骤：**§22**（不要再用学习站路径直接 `--patch`，会找不到 `@deepseek-ai/*`）
+
+```ts
+// === 类型：给 ctx / 事件起名 ===
+declare module '@deepseek-ai/cordis' {
+  interface Context { demoKitchen: DemoKitchenService }   // 别人可 inject: ['demoKitchen']
+  interface Events {
+    'demo-kitchen/ready': (p: { greeting: string }) => void
+    'demo-kitchen/check': (input: string) => string | undefined
+    'demo-kitchen/transform': (input: string, next: () => Promise<string>) => Promise<string>
+  }
+}
+
+// === 配置：patch 传入，加载时校验 ===
+export interface Config { greeting: string; enableTool: boolean; tickMs: number }
+export const Config = Schema.object({ /* defaults... */ })
+
+export const name = 'demo-kitchen-sink'
+export const inject = ['tools']   // 没工具柜就不加载
+
+// === 对外服务 ===
+export class DemoKitchenService extends Service {
+  constructor(ctx: Context, private greeting: string) {
+    super(ctx, 'demoKitchen')     // 挂到 ctx.demoKitchen
+  }
+  ping() { return `pong · ${this.greeting}` }
+}
+
+// === 子插件 ===
+function childLogger(ctx: Context) {
+  ctx.on('demo-kitchen/ready', ({ greeting }) => { /* 父 ready 时打印 */ })
+}
+
+export function apply(ctx: Context, config: Config) {
+  new DemoKitchenService(ctx, config.greeting)   // ① 提供服务
+  ctx.get('metrics')                             // ② 可选服务
+  if (config.tickMs > 0) {
+    ctx.effect(() => {                           // ③ 定时器；卸载 clearInterval
+      const t = setInterval(() => {}, config.tickMs)
+      return () => clearInterval(t)
+    })
+  }
+  ctx.plugin(childLogger)                        // ④ 子 Fiber
+  ctx.emit('demo-kitchen/ready', { greeting: config.greeting }) // ⑤ 广播
+  ctx.on('demo-kitchen/check', (input) => {      // ⑥ bail 监听
+    if (input.includes('block')) return 'blocked-by-demo'
+  })
+  ctx.on('demo-kitchen/transform', async (input, next) => { // ⑦ waterfall
+    const down = await next()
+    return `[demo] ${down}`
+  })
+  ctx.on('tools/result', (exec, result) => { /* ⑧ 旁观 demo_greet */ })
+  ctx.on('tools/pre-execute', async (exec, next) => {       // ⑨ 安检拦截
+    // name 含 forbid → { kind: 'deny', reason: '...' }；否则 next()
+    return next()
+  })
+  ctx.tools.register(defineTool({                // ⑩ 模型可调工具
+    name: 'demo_greet',
+    /* parameters / output / execute → `${greeting}, ${name}!` */
+  }))
+}
+```
+
+加载 patch 形状（路径必须在 Profile 目录树下）：
+
+```yaml
+- insert:
+    - id: demo-kitchen
+      name: 'C:/Users/admin/.dsh/profiles/web/scratch-kitchen-sink/demo-plugin.ts'
+      config:
+        greeting: '你好'
+        enableTool: true
+        tickMs: 0
+```
+
+---
+
+## 22. 插件开发 + 测试标准流程（本机实测 2026-12-03）
+
+> 对齐官方 `docs/user/develop/basic/`，并写入本机踩坑结论。  
+> **开发调试主路径 = CLI `dsh web --patch`，不是桌面。** 桌面只作验收。
+
+### 22.1 总流程（一张表）
+
+| 步 | 做什么 | 本机落点 |
+|---:|---|---|
+| 1 | 写插件 `.ts` | 必须放在 `~\.dsh\profiles\web\...` 下（或官方 monorepo 仓内） |
+| 2 | 写 `load.patch.yml`（`insert`） | 同目录；`name` 用**绝对路径** |
+| 3 | `dsh web --patch <yml> --port <空闲端口>` | **`--patch` 必须在 `--port` 前面** |
+| 4 | 终端过滤 `[demo-kitchen]`（或你的 TAG） | 确认 `apply` 跑完 |
+| 5 | 浏览器打开打印的 URL → 选 Workspace → 标准模式 | 未选工作区不能输入 |
+| 6 | 对话调工具 / 看钩子日志 | 功能验收 |
+| 7 | （可选）打成 Bundle → `dsh plugin add` | 长期安装，不必每次 `--patch` |
+| 8 | （可选）桌面验收 | 写入 `profiles\desktop\cordis.patch.yml` 后重启；Host 日志用终端启 exe |
+
+口诀：**文件进 Profile 树 → `--patch` 在前 → 看终端日志 → 再对话测工具。**
+
+### 22.2 为什么文件不能放在学习站目录
+
+`H:\loongzero.com\harness.loongzero.com\examples\...` 下**没有** `@deepseek-ai/cordis` 等依赖。  
+Node 从**插件文件所在目录**往上找 `node_modules`；本机依赖在：
+
+- `C:\Users\admin\.dsh\profiles\web\node_modules\`
+- `C:\Users\admin\.dsh\profiles\node_modules\`（共享，含 cordis 等）
+
+所以运行副本必须在例如：
+
+```
+C:\Users\admin\.dsh\profiles\web\scratch-kitchen-sink\
+  demo-plugin.ts
+  load.patch.yml
+```
+
+学习站 `examples/kitchen-sink-plugin/` 只作文档/备份；改功能请改运行副本，或改完再复制过去。
+
+### 22.3 写插件时注意（strip-only）
+
+dsh 用 Node「只剥类型」加载 `.ts`，**不能**写：
+
+```ts
+// 会挂：SyntaxError ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX
+constructor(private readonly greeting: string) {}
+```
+
+要写成：
+
+```ts
+greeting: string
+constructor(ctx: Context, greeting: string) {
+  super(ctx, 'demoKitchen')
+  this.greeting = greeting
+}
+```
+
+也避免 enum / namespace 等不可擦除语法。
+
+### 22.4 启动命令（复制即用）
+
+```powershell
+dsh web --patch "C:\Users\admin\.dsh\profiles\web\scratch-kitchen-sink\load.patch.yml" --port 3090
+```
+
+`load.patch.yml` 内容：
+
+```yaml
+- insert:
+    - id: demo-kitchen
+      name: 'C:/Users/admin/.dsh/profiles/web/scratch-kitchen-sink/demo-plugin.ts'
+      config:
+        greeting: '你好'
+        enableTool: true
+        tickMs: 0
+```
+
+参数顺序：
+
+| 对 | 错 |
+|---|---|
+| `dsh web --patch xxx.yml --port 3090` | `dsh web --port 3090 --patch xxx.yml` → `unknown option '--patch'` |
+
+端口被占（`EADDRINUSE`）：换端口，或 `netstat -ano | findstr :3080` 后结束旧进程。  
+可用 `--port 0` 让系统分配。
+
+### 22.5 启动成功长什么样
+
+终端应出现类似：
+
+```
+[demo-kitchen] ========== apply 开始 ==========
+[demo-kitchen] 步骤1 … 步骤10: demo_greet 已注册
+[demo-kitchen] 自测: bail / waterfall …
+[demo-kitchen] ========== apply 结束 · 等待 Agent 调用 demo_greet ==========
+dsh web: http://127.0.0.1:3090/?token=...
+```
+
+有 `apply 结束` + URL = 插件已挂上。  
+个别第三方 UI 警告（`web-ui-*` / settings 导出不一致）与 Demo 无关，只要 **required**（`webserver` / `web-runtime`）起来即可测工具。
+
+### 22.6 功能验收清单
+
+| # | 操作 | 期望 |
+|---|---|---|
+| A | 浏览器打开 URL，**选 Workspace**，Agent 选「标准」 | 输入框可用 |
+| B | 发：`Use the demo_greet tool to greet Ada.` | 终端：`pre-execute` → `execute` → `render` → `tools/result`；回复含「你好, Ada!」 |
+| C | 发：`Use demo_greet to greet forbid-bot` | 终端：`pre-execute → DENY`；不成功执行 |
+| D | 终端 `Ctrl+C` | 出现 `effect: 清理` / `child: effect 清理` |
+
+A–C 过 = 主路径 OK。
+
+### 22.7 改代码怎么再测
+
+1. 改 `profiles\web\scratch-kitchen-sink\demo-plugin.ts`  
+2. Web 开着 HMR 时看是否自动 unload/reload；没有就 `Ctrl+C` 再跑 §22.4 命令  
+3. 再发一句对话确认  
+
+### 22.8 打成正式 Bundle
+
+开发期用 §22 的 `--patch`；**功能验收通过后**按 **§23** 打成组合包并 `dsh plugin add`，以后不用每次 `--patch`。
+
+### 22.9 桌面怎么测（次要）
+
+1. CLI Web 先过 §22.6  
+2. 在 `C:\Users\admin\.dsh\profiles\desktop\cordis.patch.yml` 末尾追加同样的 `insert`（`name` 指向同一运行副本或 desktop 下副本）  
+3. 彻底退出桌面再开  
+4. Host 日志：PowerShell 里 `& "G:\harness\DeepSeek Harness.exe"`，**不要**指望窗内 F12 看到 Host 的 `console.log`  
+
+`dsh desktop` 不可用。
+
+### 22.10 常见翻车（本机已踩）
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| `Cannot find package '@deepseek-ai/cordis'` | 插件路径在学习站等 Profile 外 | 挪到 `profiles\web\...` |
+| `parameter property is not supported` | strip-only 不支持构造参数属性 | 改成字段 + 赋值 |
+| `unknown option '--patch'` | `--patch` 放在 `--port` 后 | 先 patch 后 port |
+| `EADDRINUSE :3080/:3081` | 旧 `dsh web` / 桌面占端口 | 换端口或杀进程 |
+| `settings` / `this.load is not a function` | web Profile 误装错误版本 `dsh-settings` | 勿把官方包塞进 profile `devDependencies`；`dsh plugin --profile web install` 对齐 |
+| 第三方 `installSettingsSection` 导出缺失 / client-runtime 漂移 | 社区合集包与当前 dsh 版本不匹配 | 从 `package.json` 的 `bundles`/`dependencies` 去掉该合集，再 `dsh plugin --profile web install` |
+| 桌面 F12 没有 `[demo-kitchen]` | 插件在 Host，不在渲染进程 | 终端启动 exe 看 stdout |
+
+卸第三方合集示例（本机曾卸）：`@linxin666/dsh-web-all`、`@linxin666/dsh-web-ui-all`、`@liustack/modlens`、`dsh-dafeiyu`——改 `profiles\web\package.json` 后执行：
+
+```powershell
+dsh plugin --profile web install
+```
+
+### 22.11 测完清理
+
+- 停掉 `dsh web` 即可（`--patch` 不持久）  
+- 若写进了 `cordis.patch.yml`：删掉对应 `insert` 段并重启  
+- 运行副本目录可保留，方便下次接着改  
+- 已按 §23 正式安装后：日常只 `dsh web`，不必再带 `--patch`
+
+---
+
+## 23. 打成正式插件（Bundle 安装 · 本机实测 2026-12-03）
+
+> 官方：`docs/user/develop/basic/publish.zh.md`。  
+> 本机样例包：`h:\loongzero.com\harness.loongzero.com\examples\kitchen-sink-plugin\`（已 `dsh plugin --profile web add` 成功）。
+
+### 23.1 和开发期有啥区别
+
+| | 开发期（§22） | 正式使用（本节） |
+|---|---|---|
+| 怎么进树 | `--patch` 临时 overlay | 组合包进 `dsh.profile.bundles` |
+| `name` 字段 | 绝对路径 `.ts` | **npm 包名**（如 `dsh-kitchen-sink-demo`） |
+| 日常启动 | `dsh web --patch ...` | **`dsh web`**（不必 patch） |
+| 改代码 | 改 scratch / 绝对路径文件 | 改包目录（link 安装则改源目录即可） |
+| 给别人用 | 拷文件 + 教 patch | 发包 / 给目录 → `dsh plugin add` |
+
+口诀：**`--patch` 试跑；`dsh plugin add` 留用。**
+
+### 23.2 包目录长什么样
+
+本机厨房水槽正式包：
+
+```
+examples/kitchen-sink-plugin/
+  package.json          ← dsh.bundle + 包名
+  cordis.patch.yml      ← 组合包要插入的插件行（用包名）
+  demo-plugin.ts        ← 入口（main）
+  load.patch.yml        ← 仅开发期备用，正式安装后可不用
+```
+
+### 23.3 `package.json`（必写）
+
+```json
+{
+  "name": "dsh-kitchen-sink-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "demo-plugin.ts",
+  "files": ["demo-plugin.ts", "cordis.patch.yml"],
+  "engines": { "dsh": ">=0.2.0 <0.3.0" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-tools": "*"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/schemastery": "*",
+    "@deepseek-ai/dsh-tools": "*"
+  }
+}
+```
+
+要点：
+
+- **必须有** `dsh.bundle.patch`，否则 `dsh plugin add` 只当普通依赖，**不会**进 bundles、不激活层。  
+- `engines.dsh`：和当前 dsh 版本对不上会被拒装/拒启。  
+- 与宿主共享的 `@deepseek-ai/*` 放 **peerDependencies + devDependencies**（官方约定）；第三方独立依赖放 `dependencies`。  
+- 生产更稳可改 `main` 为编译后的 `.js`；本机实测 `.ts` + strip-only 可跑（仍禁止参数属性等，见 §22.3）。
+
+### 23.4 组合包自己的 `cordis.patch.yml`
+
+**不要**写绝对路径，写**包名**：
+
+```yaml
+- insert:
+    - id: demo-kitchen
+      name: dsh-kitchen-sink-demo
+      config:
+        greeting: '你好'
+        enableTool: true
+        tickMs: 0
+```
+
+| 字段 | 意思 |
+|---|---|
+| `id` | 配置树里的零件名；以后用户 patch 也按它盖 |
+| `name` | 等于 `package.json` 的 `name`，供 Node 从 Profile `node_modules` 解析 |
+| `config` | 默认配置；用户可在 Profile 的 `cordis.patch.yml` 里按同 `id` 整块覆盖 |
+
+### 23.5 安装进 web（本机已执行）
+
+```powershell
+cd H:\loongzero.com\harness.loongzero.com\examples\kitchen-sink-plugin
+dsh plugin --profile web add .
+# 或
+dsh plugin --profile web add "H:\loongzero.com\harness.loongzero.com\examples\kitchen-sink-plugin"
+```
+
+成功时大致会：
+
+1. pnpm link 到 `C:\Users\admin\.dsh\profiles\web\node_modules\dsh-kitchen-sink-demo`  
+2. `profiles\web\package.json` 的 `dependencies` 出现  
+   `"dsh-kitchen-sink-demo": "link:H:/loongzero.com/.../kitchen-sink-plugin"`  
+3. `dsh.profile.bundles` **追加** `dsh-kitchen-sink-demo`
+
+本机安装后 `package.json` 片段：
+
+```json
+"dependencies": {
+  "dsh-better-sidebar": "^0.28.2",
+  "dsh-kitchen-sink-demo": "link:H:/loongzero.com/harness.loongzero.com/examples/kitchen-sink-plugin",
+  "dshmarket": "^1.73.9"
+},
+"dsh": {
+  "profile": {
+    "bundles": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dshmarket",
+      "dsh-better-sidebar",
+      "dsh-kitchen-sink-demo"
+    ]
+  }
+}
+```
+
+### 23.6 安装后怎么验收
+
+```powershell
+# 应看到 # == dsh-kitchen-sink-demo 与 id: demo-kitchen
+dsh --profile web --dump-config | Select-String "kitchen-sink|demo-kitchen"
+
+# 日常启动：不要 --patch
+dsh web --port 3090
+```
+
+终端过滤 `[demo-kitchen]`，应有 `apply` 日志；对话测 `demo_greet`（同 §22.6）。
+
+改代码：改 **学习站包目录**里的 `demo-plugin.ts`（link 过去），重启或等 HMR——不必再改 `profiles\web\scratch-...`，除非你还在用旧的 `--patch` 开发流。
+
+### 23.7 改默认配置（正式装好之后）
+
+不要改组合包里的 patch（除非要发新版本默认值）。  
+在 **Profile** 层盖：
+
+`C:\Users\admin\.dsh\profiles\web\cordis.patch.yml`（当前多为 `[]`，可写成数组）追加例如：
+
+```yaml
+- id: demo-kitchen
+  name: dsh-kitchen-sink-demo
+  config:
+    greeting: '您好'
+    enableTool: true
+    tickMs: 0
+```
+
+记住：按 `id` **整块替换** `config`，漏字段会丢。
+
+### 23.8 卸载
+
+```powershell
+dsh plugin --profile web remove dsh-kitchen-sink-demo
+```
+
+会同时去掉 dependency 与 bundles 层。
+
+### 23.9 桌面 Profile（本机经验）
+
+```powershell
+dsh plugin --profile desktop add "H:\...\kitchen-sink-plugin"
+# → error: profile "desktop" is managed exclusively by the Electron application
+```
+
+**CLI 不能给 desktop 装插件。** 桌面只能：
+
+- 桌面 App 内的插件管理 / 内置能力添加本地包，或  
+- 开发期临时在 `profiles\desktop\cordis.patch.yml` 写绝对路径 `insert`（§22.9；正式后应删掉，避免与 Bundle 双挂）
+
+本机已从 desktop `cordis.patch.yml` 删掉临时 `demo-kitchen` insert，避免和正式 web 包混淆。
+
+### 23.10 发给别人 / 上架思路
+
+| 方式 | 做法 |
+|---|---|
+| 给同事目录 | 对方 `dsh plugin --profile web add <绝对路径>` |
+| 发 npm / 私有源 | 去掉 `"private": true`，`npm publish`；对方 `dsh plugin --profile web add dsh-kitchen-sink-demo` |
+| 版本 | 改 `version`；注意 `engines.dsh` |
+
+### 23.11 正式化检查清单
+
+- [ ] §22 功能验收已过（工具调用 / DENY / 日志）  
+- [ ] 有 `dsh.bundle.patch`，组合包 patch 里 `name` = 包名  
+- [ ] 无 `constructor(private x)` 等 strip-only 禁语法  
+- [ ] `dsh plugin --profile web add .` 成功  
+- [ ] `--dump-config` 出现该层  
+- [ ] **不带** `--patch` 启动仍加载  
+- [ ] 删掉 Profile 里开发期绝对路径 `insert`（若有）  
+- [ ] desktop 若需要：走桌面 UI 安装，不要指望 CLI  
+
+### 23.12 叠层顺序（装完后心里要有数）
+
+```
+bundles 有序（含 dsh-kitchen-sink-demo 的 cordis.patch.yml）
+  → profiles\web\cordis.patch.yml
+  → $DSH_HOME\cordis.patch.yml（若有）
+  → 命令行 --patch（一般正式使用不再加）
 ```

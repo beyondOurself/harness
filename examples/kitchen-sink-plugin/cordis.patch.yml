@@ -1,0 +1,8 @@
+# 正式组合包层：按包名插入（安装进 Profile 后由 Node 解析）
+- insert:
+    - id: demo-kitchen
+      name: dsh-kitchen-sink-demo
+      config:
+        greeting: '你好'
+        enableTool: true
+        tickMs: 0
